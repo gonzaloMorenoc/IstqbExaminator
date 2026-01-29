@@ -1,0 +1,671 @@
+/**
+ * Main application logic for the Exam Application
+ */
+
+const PASS_PERCENT = 0.65;
+let QUESTIONS = [];
+let ANSWER_KEY = new Map();
+let STATE = {};
+
+let STORAGE_KEY = "";
+let HISTORY_KEY = "";
+const THEME_KEY = "exam_theme";
+const DEFAULT_SECONDS = 60 * 60;
+let CURRENT_EXAM_ID = "astqb_genai";
+
+// DOM Elements
+const elExam = document.getElementById("exam");
+const elTimeText = document.getElementById("timeText");
+const elBtnPlay = document.getElementById("btnPlay");
+const elBtnPause = document.getElementById("btnPause");
+const elBtnCorrect = document.getElementById("btnCorrect");
+const elBtnReset = document.getElementById("btnReset");
+const elSearch = document.getElementById("search");
+const elLockNote = document.getElementById("lockNote");
+const elBtnTheme = document.getElementById("btnTheme");
+const elResults = document.getElementById("results");
+const elScoreLine = document.getElementById("scoreLine");
+const elKpiOk = document.getElementById("kpiOk");
+const elKpiBad = document.getElementById("kpiBad");
+const elKpiNa = document.getElementById("kpiNa");
+const elResultsNote = document.getElementById("resultsNote");
+const elBadgeCount = document.getElementById("badgeCount");
+const elBadgeAnswered = document.getElementById("badgeAnswered");
+const elBadgePoints = document.getElementById("badgePoints");
+const elBtnSwitchExam = document.getElementById("btnSwitchExam");
+const elBtnGoTop = document.getElementById("btnGoTop");
+const elAttemptsList = document.getElementById("attemptsList");
+const elBtnExportHistory = document.getElementById("btnExportHistory");
+
+let timerHandle = null;
+
+/**
+ * Event Listeners
+ */
+function setupEventListeners() {
+    elBtnPlay.addEventListener("click", startTimer);
+    elBtnPause.addEventListener("click", pauseTimer);
+    elBtnCorrect.addEventListener("click", () => {
+        STATE.locked = true;
+        STATE.corrected = true;
+        STATE.timerRunning = false;
+        saveState(STATE);
+        applyLockUI(STATE);
+        applyCorrectionUI(QUESTIONS, ANSWER_KEY, STATE);
+        showResults();
+    });
+    elBtnReset.addEventListener("click", () => {
+        if (confirm("¿Seguro que quieres reiniciar este examen? Se borrará tu progreso actual.")) {
+            STATE = makeInitialState(QUESTIONS);
+            saveState(STATE);
+            loadExam(CURRENT_EXAM_ID);
+        }
+    });
+    elBtnTheme.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "light" ? "dark" : "light");
+    });
+    elSearch.addEventListener("input", () => applySearchFilter(QUESTIONS));
+    elBtnGoTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    elBtnSwitchExam.addEventListener("click", showExamSwitcher);
+    elBtnExportHistory.addEventListener("click", exportCompleteHistory);
+}
+
+/**
+ * State Management
+ */
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+}
+
+function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function makeInitialState(questions) {
+    return {
+        answers: {},
+        remainingSeconds: DEFAULT_SECONDS,
+        timerRunning: false,
+        locked: false,
+        corrected: false,
+        historySaved: false,
+        lastTickAt: null,
+        questionsMeta: { count: questions.length }
+    };
+}
+
+/**
+ * Application Core
+ */
+function init() {
+    setupEventListeners();
+    const savedExamId = localStorage.getItem("current_exam_id") || "astqb_genai";
+    loadExam(savedExamId);
+    initTheme();
+    renderHistory();
+    validateParsedData();
+}
+
+function loadExam(examId) {
+    if (!EXAMS[examId]) examId = "astqb_genai";
+    CURRENT_EXAM_ID = examId;
+    localStorage.setItem("current_exam_id", examId);
+
+    STORAGE_KEY = `exam_state_${examId}`;
+    HISTORY_KEY = `exam_history_${examId}`;
+
+    const examData = EXAMS[examId];
+    QUESTIONS = parseExam(examData.text);
+    ANSWER_KEY = parseAnswerKey(examData.answers);
+
+    document.querySelector("header h1").textContent = examData.name;
+
+    const saved = loadState();
+    if (saved && saved.questionsMeta && saved.questionsMeta.count === QUESTIONS.length) {
+        STATE = saved;
+        if (STATE.timerRunning && typeof STATE.lastTickAt === "number") {
+            const now = Date.now();
+            const deltaSec = Math.floor((now - STATE.lastTickAt) / 1000);
+            if (deltaSec > 0) {
+                STATE.remainingSeconds = clamp(STATE.remainingSeconds - deltaSec, 0, DEFAULT_SECONDS);
+                STATE.lastTickAt = now;
+                if (STATE.remainingSeconds === 0) {
+                    STATE.timerRunning = false;
+                    STATE.lastTickAt = null;
+                    STATE.locked = true;
+                }
+                saveState(STATE);
+            }
+        }
+    } else {
+        STATE = makeInitialState(QUESTIONS);
+        saveState(STATE);
+    }
+
+    if (timerHandle) clearInterval(timerHandle);
+    renderExam(QUESTIONS, ANSWER_KEY, STATE);
+    setTimerText();
+    applyLockUI(STATE);
+
+    if (STATE.timerRunning && !STATE.locked) {
+        elBtnPlay.disabled = true;
+        elBtnPause.disabled = false;
+        timerHandle = setInterval(tickTimer, 250);
+    }
+
+    hideResults();
+    elSearch.value = "";
+    updateBadges(QUESTIONS, STATE);
+    renderHistory();
+}
+
+/**
+ * UI Rendering
+ */
+function renderExam(questions, answerKey, state) {
+    elExam.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (const q of questions) {
+        const qEl = document.createElement("section");
+        qEl.className = "question";
+        qEl.id = `q${q.number}`;
+        qEl.innerHTML = `
+      <div class="qhead">
+        <div style="flex:1">
+          <div class="qnum">Pregunta ${q.number}</div>
+          <p class="qtext">${escapeHtml(q.stem).replace(/\n/g, "<br>")}</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <div class="qpoints">${q.points} ptos</div>
+          <div class="status na" id="status${q.number}">⚪ <span>Sin corregir</span></div>
+        </div>
+      </div>
+      <fieldset>
+        <legend class="sr-only">Respuestas</legend>
+        <div class="options" id="opts${q.number}"></div>
+        <div class="correct-answer" id="correct${q.number}">
+          <strong>Correcta:</strong> <span class="caText"></span>
+        </div>
+      </fieldset>
+    `;
+        const optsDiv = qEl.querySelector(`#opts${q.number}`);
+        for (const o of q.options) {
+            const opt = document.createElement("div");
+            opt.className = "opt";
+            const input = document.createElement("input");
+            input.type = q.multiple ? "checkbox" : "radio";
+            input.name = `q_${q.number}`;
+            input.value = o.letter;
+            input.disabled = state.locked;
+            const saved = state.answers[q.number];
+            if (q.multiple) input.checked = Array.isArray(saved) && saved.includes(o.letter);
+            else input.checked = saved === o.letter;
+            input.onclick = () => onAnswerChange(q, o.letter, input.checked);
+            const lbl = document.createElement("label");
+            lbl.innerHTML = `<span class="letter">${o.letter}.</span> ${escapeHtml(o.text)}`;
+            opt.appendChild(input);
+            opt.appendChild(lbl);
+            optsDiv.appendChild(opt);
+        }
+        frag.appendChild(qEl);
+    }
+    elExam.appendChild(frag);
+    if (state.corrected) applyCorrectionUI(questions, answerKey, state);
+    applyLockUI(state);
+    updateBadges(questions, state);
+}
+
+function onAnswerChange(q, letter, checked) {
+    if (q.multiple) {
+        const current = Array.isArray(STATE.answers[q.number]) ? [...STATE.answers[q.number]] : [];
+        const idx = current.indexOf(letter);
+        if (checked && idx === -1) current.push(letter);
+        if (!checked && idx !== -1) current.splice(idx, 1);
+        current.sort();
+        STATE.answers[q.number] = current;
+    } else {
+        STATE.answers[q.number] = letter;
+    }
+    if (STATE.corrected) {
+        STATE.corrected = false;
+        hideResults();
+        resetPerQuestionStatusUI();
+    }
+    saveState(STATE);
+    updateBadges(QUESTIONS, STATE);
+}
+
+function updateBadges(questions, state) {
+    const answered = questions.reduce((acc, q) => {
+        const v = state.answers[q.number];
+        if (q.multiple) return acc + ((Array.isArray(v) && v.length) ? 1 : 0);
+        return acc + (typeof v === "string" && v ? 1 : 0);
+    }, 0);
+
+    const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
+
+    elBadgeCount.textContent = `Preguntas: ${questions.length}`;
+    elBadgeAnswered.textContent = `Respondidas: ${answered}/${questions.length}`;
+    elBadgePoints.textContent = `Puntos totales: ${totalPoints}`;
+}
+
+/**
+ * Timer Logic
+ */
+function setTimerText() {
+    elTimeText.textContent = formatMMSS(STATE.remainingSeconds);
+    if (STATE.remainingSeconds <= 60 && STATE.remainingSeconds > 0) {
+        elTimeText.style.color = "var(--warn)";
+    } else if (STATE.remainingSeconds === 0) {
+        elTimeText.style.color = "var(--bad)";
+    } else {
+        elTimeText.style.color = "";
+    }
+}
+
+function startTimer() {
+    if (STATE.locked) return;
+    if (STATE.timerRunning) return;
+
+    STATE.timerRunning = true;
+    STATE.lastTickAt = Date.now();
+    saveState(STATE);
+
+    elBtnPlay.disabled = true;
+    elBtnPause.disabled = false;
+
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = setInterval(tickTimer, 250);
+}
+
+function pauseTimer() {
+    if (!STATE.timerRunning) return;
+    tickTimer();
+
+    STATE.timerRunning = false;
+    STATE.lastTickAt = null;
+    saveState(STATE);
+
+    elBtnPlay.disabled = STATE.locked;
+    elBtnPause.disabled = true;
+
+    if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+    }
+}
+
+function tickTimer() {
+    if (!STATE.timerRunning || STATE.locked) return;
+
+    const now = Date.now();
+    const last = STATE.lastTickAt ?? now;
+    const deltaSec = Math.floor((now - last) / 1000);
+
+    if (deltaSec <= 0) return;
+
+    STATE.remainingSeconds = clamp(STATE.remainingSeconds - deltaSec, 0, DEFAULT_SECONDS);
+    STATE.lastTickAt = last + deltaSec * 1000;
+
+    if (STATE.remainingSeconds === 0) {
+        STATE.timerRunning = false;
+        STATE.lastTickAt = null;
+        STATE.locked = true;
+
+        if (timerHandle) {
+            clearInterval(timerHandle);
+            timerHandle = null;
+        }
+
+        saveState(STATE);
+        applyLockUI(STATE);
+        setTimerText();
+
+        elBtnPlay.disabled = true;
+        elBtnPause.disabled = true;
+        elLockNote.textContent = "⏱ Tiempo agotado. El examen se ha bloqueado. Ya puedes corregir.";
+        elBtnCorrect.focus();
+        return;
+    }
+
+    saveState(STATE);
+    setTimerText();
+}
+
+function applyLockUI(state) {
+    const inputs = document.querySelectorAll("#exam input");
+    inputs.forEach(inp => inp.disabled = state.locked);
+
+    const sections = document.querySelectorAll(".question");
+    sections.forEach(s => s.classList.toggle("locked", state.locked));
+
+    elBtnPlay.disabled = state.locked || state.timerRunning;
+    elBtnPause.disabled = state.locked || !state.timerRunning;
+
+    if (state.locked) {
+        elLockNote.textContent = "🔒 Examen bloqueado (no puedes cambiar respuestas).";
+    } else {
+        elLockNote.textContent = state.timerRunning ? "⏱ Temporizador en marcha." : "⏸ Temporizador en pausa / detenido.";
+    }
+}
+
+/**
+ * Grading and Results
+ */
+function gradeExam(questions, answerKey, state) {
+    let ok = 0, bad = 0, na = 0;
+    let pointsOk = 0;
+    const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
+
+    for (const q of questions) {
+        const correct = answerKey.get(q.number);
+        const user = state.answers[q.number];
+
+        if (q.multiple) {
+            if (!Array.isArray(user) || user.length === 0) na++;
+            else {
+                const userStr = [...user].sort().join("").toUpperCase();
+                if (userStr === String(correct).toUpperCase()) {
+                    ok++;
+                    pointsOk += (q.points || 1);
+                } else bad++;
+            }
+        } else {
+            if (!user) na++;
+            else if (String(user).toUpperCase() === String(correct).toUpperCase()) {
+                ok++;
+                pointsOk += (q.points || 1);
+            } else bad++;
+        }
+    }
+    return { ok, bad, na, pointsOk, totalPoints };
+}
+
+function applyCorrectionUI(questions, answerKey, state) {
+    for (const q of questions) {
+        const correct = answerKey.get(q.number);
+        const user = state.answers[q.number];
+        const statusEl = document.getElementById(`status${q.number}`);
+        const correctBox = document.getElementById(`correct${q.number}`);
+
+        if (!statusEl || !correctBox) continue;
+
+        statusEl.className = "status";
+        correctBox.style.display = "none";
+
+        let isCorrect = false;
+        let hasAnswered = false;
+
+        if (q.multiple) {
+            hasAnswered = Array.isArray(user) && user.length > 0;
+            if (hasAnswered) {
+                const userStr = [...user].sort().join("").toUpperCase();
+                isCorrect = userStr === String(correct).toUpperCase();
+            }
+        } else {
+            hasAnswered = !!user;
+            if (hasAnswered) {
+                isCorrect = String(user).toUpperCase() === String(correct).toUpperCase();
+            }
+        }
+
+        if (!hasAnswered) {
+            statusEl.classList.add("na");
+            statusEl.innerHTML = `⚪ <span>Sin responder</span>`;
+        } else if (isCorrect) {
+            statusEl.classList.add("ok");
+            statusEl.innerHTML = `✅ <span>Correcta</span>`;
+        } else {
+            statusEl.classList.add("bad");
+            statusEl.innerHTML = `❌ <span>Incorrecta</span>`;
+        }
+
+        if (!isCorrect && correct) {
+            correctBox.querySelector(".caText").textContent = String(correct).split("").join(", ");
+            correctBox.style.display = "block";
+        }
+    }
+}
+
+function showResults() {
+    const g = gradeExam(QUESTIONS, ANSWER_KEY, STATE);
+    const requiredPoints = Math.ceil(g.totalPoints * PASS_PERCENT);
+    const pct = g.totalPoints > 0 ? Math.round((g.pointsOk / g.totalPoints) * 100) : 0;
+    const passed = g.pointsOk >= requiredPoints;
+
+    elScoreLine.textContent = `Puntuación: ${g.pointsOk}/${g.totalPoints} (${pct}%) — ${passed ? "✅ APROBADO" : "❌ SUSPENSO"}`;
+    elKpiOk.textContent = `${g.ok}`;
+    elKpiBad.textContent = `${g.bad}`;
+    elKpiNa.textContent = `${g.na}`;
+    elResultsNote.textContent = `Criterio: aprobado si ≥ ${Math.round(PASS_PERCENT * 100)}% del total (${requiredPoints} puntos sobre ${g.totalPoints}).`;
+    elResults.style.display = "block";
+
+    if (!STATE.historySaved) {
+        saveAttemptToHistory(g, pct, passed);
+        STATE.historySaved = true;
+        saveState(STATE);
+    }
+}
+
+function hideResults() {
+    elResults.style.display = "none";
+}
+
+function resetPerQuestionStatusUI() {
+    for (const q of QUESTIONS) {
+        const statusEl = document.getElementById(`status${q.number}`);
+        const correctBox = document.getElementById(`correct${q.number}`);
+        if (!statusEl || !correctBox) continue;
+        statusEl.className = "status na";
+        statusEl.innerHTML = `⚪ <span>Sin corregir</span>`;
+        correctBox.style.display = "none";
+    }
+}
+
+/**
+ * History
+ */
+function saveAttemptToHistory(results, percentage, passed) {
+    const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    const timeUsedSec = DEFAULT_SECONDS - STATE.remainingSeconds;
+    const attempt = {
+        id: Date.now(),
+        examId: CURRENT_EXAM_ID,
+        examName: EXAMS[CURRENT_EXAM_ID].name,
+        date: new Date().toLocaleString("es-ES"),
+        score: results.pointsOk,
+        total: results.totalPoints,
+        pct: percentage,
+        passed: passed,
+        details: { ok: results.ok, bad: results.bad, na: results.na },
+        remainingSeconds: STATE.remainingSeconds,
+        timeUsed: formatMMSS(timeUsedSec),
+        answers: JSON.parse(JSON.stringify(STATE.answers))
+    };
+    history.unshift(attempt);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    renderHistory();
+}
+
+function renderHistory() {
+    let allHistory = [];
+    Object.keys(EXAMS).forEach(id => {
+        const key = `exam_history_${id}`;
+        const local = JSON.parse(localStorage.getItem(key) || "[]");
+        allHistory = allHistory.concat(local);
+    });
+
+    if (window.EXTERNAL_HISTORY && Array.isArray(window.EXTERNAL_HISTORY)) {
+        allHistory = allHistory.concat(window.EXTERNAL_HISTORY);
+    }
+
+    const uniqueHistory = [];
+    const seenIds = new Set();
+    allHistory.sort((a, b) => b.id - a.id).forEach(h => {
+        if (!seenIds.has(h.id)) {
+            seenIds.add(h.id);
+            uniqueHistory.push(h);
+        }
+    });
+
+    if (!elAttemptsList) return;
+
+    if (uniqueHistory.length === 0) {
+        elAttemptsList.innerHTML = `<p class="note">No hay intentos registrados.</p>`;
+        return;
+    }
+
+    elAttemptsList.innerHTML = uniqueHistory.map(h => `
+    <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}">
+      <div class="attempt-info">
+        <span class="attempt-date">
+          <strong>${h.examName || (h.examId === 'astqb_genai' ? 'ASTQB' : 'ISTQB')}</strong><br>
+          ${h.date} | ⏱️ ${h.timeUsed || '??'}
+        </span>
+        <span class="attempt-score ${h.passed ? 'ok-text' : 'bad-text'}">
+          ${h.score}/${h.total} (${h.pct}%)
+        </span>
+      </div>
+      <div class="attempt-actions">
+        <button class="btn btn-sm" onclick="loadExternalAttempt(${h.id})" title="Ver respuestas del intento">👁️</button>
+        <button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="Borrar este intento">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.loadExternalAttempt = function (id) {
+    let allHistory = [];
+    Object.keys(EXAMS).forEach(eid => {
+        const key = `exam_history_${eid}`;
+        allHistory = allHistory.concat(JSON.parse(localStorage.getItem(key) || "[]"));
+    });
+    if (window.EXTERNAL_HISTORY) allHistory = allHistory.concat(window.EXTERNAL_HISTORY);
+
+    const attempt = allHistory.find(h => h.id === id);
+    if (!attempt) return;
+
+    if (confirm(`¿Quieres cargar las respuestas de este intento (${attempt.examName})? Esto reemplazará tu progreso actual.`)) {
+        if (attempt.examId && attempt.examId !== CURRENT_EXAM_ID) loadExam(attempt.examId);
+        STATE.answers = JSON.parse(JSON.stringify(attempt.answers));
+        STATE.corrected = true;
+        STATE.locked = true;
+        STATE.timerRunning = false;
+        STATE.remainingSeconds = attempt.remainingSeconds || 0;
+        STATE.historySaved = true;
+        saveState(STATE);
+        renderExam(QUESTIONS, ANSWER_KEY, STATE);
+        showResults();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+};
+
+window.deleteAttempt = function (id) {
+    const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    const attempt = history.find(h => h.id === id);
+    if (!attempt) return;
+
+    if (confirm(`¿Estás seguro de que quieres borrar el intento del ${attempt.date}?\nEsta acción no se puede deshacer.`)) {
+        const newHistory = history.filter(h => h.id !== id);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+        renderHistory();
+    }
+};
+
+function exportCompleteHistory() {
+    let allHistory = [];
+    Object.keys(EXAMS).forEach(id => {
+        const key = `exam_history_${id}`;
+        allHistory = allHistory.concat(JSON.parse(localStorage.getItem(key) || "[]"));
+    });
+    if (window.EXTERNAL_HISTORY) allHistory = allHistory.concat(window.EXTERNAL_HISTORY);
+
+    const uniqueHistory = [];
+    const seenIds = new Set();
+    allHistory.sort((a, b) => b.id - a.id).forEach(h => {
+        if (!seenIds.has(h.id)) {
+            seenIds.add(h.id);
+            uniqueHistory.push(h);
+        }
+    });
+
+    const dataStr = "window.EXTERNAL_HISTORY = " + JSON.stringify(uniqueHistory, null, 2) + ";";
+
+    navigator.clipboard.writeText(dataStr).then(() => {
+        alert("¡Historial exportado! El contenido se ha copiado al portapapeles.\n\nPuedes pegarlo en el archivo 'history_data.js' para guardar tus intentos permanentemente.");
+    }).catch(err => {
+        console.error("Error al copiar:", err);
+        const blob = new Blob([dataStr], { type: 'text/javascript' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'history_data.js';
+        a.click();
+    });
+}
+
+/**
+ * Search and Themes
+ */
+function applySearchFilter(questions) {
+    const term = (elSearch.value || "").trim().toLowerCase();
+    for (const q of questions) {
+        const sec = document.getElementById(`q${q.number}`);
+        if (!sec) continue;
+        if (!term) {
+            sec.style.display = "";
+            continue;
+        }
+        const hay = (sec.innerText || "").toLowerCase();
+        sec.style.display = hay.includes(term) ? "" : "none";
+    }
+}
+
+function applyTheme(theme) {
+    const t = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem(THEME_KEY, t);
+    elBtnTheme.textContent = t === "light" ? "☀️ Fondo blanco" : "🌙 Modo noche";
+}
+
+function initTheme() {
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+}
+
+function showExamSwitcher() {
+    const choices = Object.keys(EXAMS);
+    let promptText = "Elige un examen:\n";
+    choices.forEach((id, i) => {
+        promptText += `${i + 1}. ${EXAMS[id].name}${id === CURRENT_EXAM_ID ? " [ACTUAL]" : ""}\n`;
+    });
+
+    const choice = prompt(promptText + "\nEscribe el número del examen que quieres cargar:");
+    if (choice && choices[choice - 1]) {
+        const newId = choices[choice - 1];
+        if (newId !== CURRENT_EXAM_ID) {
+            if (confirm(`¿Cambiar a "${EXAMS[newId].name}"? Tu progreso en el examen actual se guardará.`)) {
+                if (timerHandle) pauseTimer();
+                loadExam(newId);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+    }
+}
+
+function validateParsedData() {
+    const missingInKey = QUESTIONS.map(q => q.number).filter(n => !ANSWER_KEY.has(n));
+    if (missingInKey.length) console.warn("Faltan respuestas correctas para:", missingInKey);
+    const maxQ = QUESTIONS.length ? QUESTIONS[QUESTIONS.length - 1].number : 0;
+    for (const [n] of ANSWER_KEY.entries()) {
+        if (!QUESTIONS.some(q => q.number === n)) {
+            console.warn("Respuesta correcta definida para pregunta que no existe:", n, "(máx:", maxQ, ")");
+        }
+    }
+}
+
+// Start the app
+init();
