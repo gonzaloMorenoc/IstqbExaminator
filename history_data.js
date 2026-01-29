@@ -1,0 +1,40 @@
+/**
+ * HISTORIAL DE INTENTOS EXTERNO
+ * Puedes editar este fichero manualmente siguiendo el formato JSON.
+ * Los datos aquí contenidos se añadirán automáticamente al historial de la web.
+ */
+window.EXTERNAL_HISTORY = [
+    {
+        "examId": "istqb_genai",
+        "id": 1738146985000,
+        "date": "20/01/2026, 11:00:00",
+        "examName": "Examen ISTQB CT-GenAI",
+        "score": 33,
+        "total": 46,
+        "pct": 71.7,
+        "passed": true,
+        "details": { "ok": 28, "bad": 12, "na": 0 },
+        "remainingSeconds": 300,
+        "timeUsed": "55:00",
+        "answers": {
+            "1": "C", "2": "D", "3": "B", "4": "B", "5": "B", "6": ["A", "E"], "7": "D", "8": "B", "9": "C", "10": "B",
+            "11": "A", "12": "A", "13": "C", "14": "C", "15": "C", "16": "A", "17": "A", "18": "D", "19": "C", "20": "D",
+            "21": "C", "22": "D", "23": "D", "24": "D", "25": "D", "26": "B", "27": "C", "28": ["B", "D"], "29": "B", "30": "A",
+            "31": "A", "32": "B", "33": "B", "34": "D", "35": "B", "36": "D", "37": "A", "38": "A", "39": "C", "40": "A"
+        }
+    },
+    {
+        "examId": "astqb_genai",
+        "id": 1738140000000,
+        "date": "29/01/2025, 11:33:00",
+        "examName": "Examen ASTQB CT-GenAI",
+        "score": 38,
+        "total": 46,
+        "pct": 83,
+        "passed": true,
+        "details": { "ok": 33, "bad": 7, "na": 0 },
+        "remainingSeconds": 2286,
+        "timeUsed": "21:54",
+        "answers": { "1": "D", "2": "B", "3": "B", "4": "C", "5": "B", "6": "C", "7": "C", "8": "D", "9": "D", "10": "A", "11": "C", "12": "B", "13": "A", "14": "D", "15": "C", "16": "A", "17": "A", "18": "C", "19": "B", "20": "B", "21": "C", "22": "D", "23": "B", "24": "C", "25": "C", "26": "B", "27": "C", "28": "B", "29": "C", "30": "D", "31": "A", "32": "A", "33": "D", "34": "C", "35": "B", "36": "C", "37": "A", "38": "D", "39": "A", "40": "C" }
+    }
+];
