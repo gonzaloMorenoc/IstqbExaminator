@@ -20,22 +20,27 @@
     </header>
 
     <div class="bar">
-      <div class="pill" aria-live="polite">
-        <div class="timer" id="timer">
-          <small>Tiempo restante</small>
-          <span id="timeText">60:00</span>
+      <div class="bar-main">
+        <div class="pill" aria-live="polite">
+          <div class="timer" id="timer">
+            <small>Tiempo restante</small>
+            <span id="timeText">60:00</span>
+          </div>
         </div>
+        <button class="btn primary" id="btnPlay" type="button">▶ Play</button>
+        <button class="btn" id="btnPause" type="button" disabled>⏸ Pausa</button>
+        <button class="btn" id="btnCorrect" type="button">✅ Corregir</button>
+        <button class="btn danger" id="btnReset" type="button">♻ Reiniciar</button>
+        <button class="btn" id="btnSwitchExam" type="button" title="Cambiar de examen">
+          📁 Cambiar Examen
+        </button>
+        <button class="btn" id="btnTheme" type="button" aria-pressed="false" title="Cambiar tema">
+          🌙 Modo noche
+        </button>
       </div>
-      <button class="btn primary" id="btnPlay" type="button">▶ Play</button>
-      <button class="btn" id="btnPause" type="button" disabled>⏸ Pausa</button>
-      <button class="btn" id="btnCorrect" type="button">✅ Corregir</button>
-      <button class="btn danger" id="btnReset" type="button">♻ Reiniciar</button>
-      <button class="btn" id="btnSwitchExam" type="button" title="Cambiar de examen">
-        📁 Cambiar Examen
-      </button>
-      <button class="btn" id="btnTheme" type="button" aria-pressed="false" title="Cambiar tema">
-        🌙 Modo noche
-      </button>
+      <div class="progress-container" title="Progreso del examen">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
     </div>
 
     <div class="layout">
@@ -98,6 +103,12 @@
             <code>RESPUESTAS_CORRECTAS</code> en el script.
           </p>
           <div class="note" id="lockNote" aria-live="polite"></div>
+
+          <div class="history-card">
+            <h2>Navegación</h2>
+            <div class="nav-grid" id="navGrid"></div>
+            <p class="note">Haz clic en un número para saltar a la pregunta.</p>
+          </div>
 
           <div class="history-card" id="historyCard">
             <h2>Historial de Intentos</h2>

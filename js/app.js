@@ -36,8 +36,13 @@ const elBtnSwitchExam = document.getElementById("btnSwitchExam");
 const elBtnGoTop = document.getElementById("btnGoTop");
 const elAttemptsList = document.getElementById("attemptsList");
 const elBtnExportHistory = document.getElementById("btnExportHistory");
+const elProgressBar = document.getElementById("progressBar");
+const elNavGrid = document.getElementById("navGrid");
 
 let timerHandle = null;
+
+// Intersection Observer for highlighting current question in navigation
+let navObserver = null;
 
 /**
  * Event Listeners
@@ -69,6 +74,16 @@ function setupEventListeners() {
     elBtnGoTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     elBtnSwitchExam.addEventListener("click", showExamSwitcher);
     elBtnExportHistory.addEventListener("click", exportCompleteHistory);
+
+    // Setup intersection observer
+    navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const qNum = entry.target.id.replace('q', '');
+                updateNavHighlight(qNum);
+            }
+        });
+    }, { threshold: 0.5 });
 }
 
 /**
@@ -88,6 +103,7 @@ function saveState(state) {
 function makeInitialState(questions) {
     return {
         answers: {},
+        flagged: {}, // New: Tracking flagged questions
         remainingSeconds: DEFAULT_SECONDS,
         timerRunning: false,
         locked: false,
@@ -148,8 +164,10 @@ function loadExam(examId) {
 
     if (timerHandle) clearInterval(timerHandle);
     renderExam(QUESTIONS, ANSWER_KEY, STATE);
+    renderNavGrid(QUESTIONS, STATE); // New: Initial nav grid render
     setTimerText();
     applyLockUI(STATE);
+    updateProgressBar(QUESTIONS, STATE); // New: Initial progress update
 
     if (STATE.timerRunning && !STATE.locked) {
         elBtnPlay.disabled = true;
@@ -176,7 +194,13 @@ function renderExam(questions, answerKey, state) {
         qEl.innerHTML = `
       <div class="qhead">
         <div style="flex:1">
-          <div class="qnum">Pregunta ${q.number}</div>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+            <div class="qnum">Pregunta ${q.number}</div>
+            <button class="btn-flag ${state.flagged && state.flagged[q.number] ? 'active' : ''}" 
+                    data-q="${q.number}" title="Marcar para revisar">
+              ${state.flagged && state.flagged[q.number] ? '🚩 Marcada' : '🏳️ Marcar'}
+            </button>
+          </div>
           <p class="qtext">${escapeHtml(q.stem).replace(/\n/g, "<br>")}</p>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
@@ -212,8 +236,19 @@ function renderExam(questions, answerKey, state) {
             optsDiv.appendChild(opt);
         }
         frag.appendChild(qEl);
+        navObserver.observe(qEl);
     }
     elExam.appendChild(frag);
+
+    // Setup flag clicks
+    elExam.querySelectorAll('.btn-flag').forEach(btn => {
+        btn.onclick = (e) => {
+            const qNum = btn.dataset.q;
+            toggleFlag(qNum);
+            e.preventDefault();
+        };
+    });
+
     if (state.corrected) applyCorrectionUI(questions, answerKey, state);
     applyLockUI(state);
     updateBadges(questions, state);
@@ -237,6 +272,85 @@ function onAnswerChange(q, letter, checked) {
     }
     saveState(STATE);
     updateBadges(QUESTIONS, STATE);
+    updateProgressBar(QUESTIONS, STATE);
+    updateNavGridStatus(q.number, true);
+}
+
+function toggleFlag(qNum) {
+    if (STATE.locked) return;
+    if (!STATE.flagged) STATE.flagged = {};
+    STATE.flagged[qNum] = !STATE.flagged[qNum];
+
+    const btn = elExam.querySelector(`.btn-flag[data-q="${qNum}"]`);
+    if (btn) {
+        btn.classList.toggle('active', STATE.flagged[qNum]);
+        btn.innerHTML = STATE.flagged[qNum] ? '🚩 Marcada' : '🏳️ Marcar';
+    }
+
+    saveState(STATE);
+    updateNavGridStatus(qNum);
+}
+
+function updateProgressBar(questions, state) {
+    const answered = questions.reduce((acc, q) => {
+        const v = state.answers[q.number];
+        if (q.multiple) return acc + ((Array.isArray(v) && v.length) ? 1 : 0);
+        return acc + (typeof v === "string" && v ? 1 : 0);
+    }, 0);
+
+    const pct = questions.length > 0 ? (answered / questions.length) * 100 : 0;
+    elProgressBar.style.width = `${pct}%`;
+}
+
+function renderNavGrid(questions, state) {
+    elNavGrid.innerHTML = "";
+    questions.forEach(q => {
+        const item = document.createElement("div");
+        item.className = "nav-item";
+        item.id = `nav-q${q.number}`;
+        item.textContent = q.number;
+
+        // Initial status
+        const ans = state.answers[q.number];
+        const isAnswered = q.multiple ? (Array.isArray(ans) && ans.length > 0) : (!!ans);
+        if (isAnswered) item.classList.add("answered");
+        if (state.flagged && state.flagged[q.number]) item.classList.add("flagged");
+
+        item.onclick = () => {
+            const el = document.getElementById(`q${q.number}`);
+            if (el) {
+                const offset = 140; // Space for the header/bar
+                const bodyRect = document.body.getBoundingClientRect().top;
+                const elementRect = el.getBoundingClientRect().top;
+                const elementPosition = elementRect - bodyRect;
+                const offsetPosition = elementPosition - offset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+        };
+        elNavGrid.appendChild(item);
+    });
+}
+
+function updateNavGridStatus(qNum, answered) {
+    const item = document.getElementById(`nav-q${qNum}`);
+    if (!item) return;
+
+    if (answered !== undefined) {
+        item.classList.toggle("answered", answered);
+    }
+    if (STATE.flagged) {
+        item.classList.toggle("flagged", !!STATE.flagged[qNum]);
+    }
+}
+
+function updateNavHighlight(activeQNum) {
+    elNavGrid.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('current', item.id === `nav-q${activeQNum}`);
+    });
 }
 
 function updateBadges(questions, state) {
