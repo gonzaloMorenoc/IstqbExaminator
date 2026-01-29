@@ -34,7 +34,7 @@ const TRANSLATIONS = {
         nav_tip: "Haz clic en un número para saltar.",
         history_title: "Historial de Intentos",
         btn_export: "📥 Exportar Historial",
-        confirm_reset: "¿Seguro que quieres reiniciar este examen? Se borrará tu progreso actual.",
+        confirm_reset: "¿Seguro que quieres reiniciar el examen? Perderás el progreso actual.",
         confirm_switch: "¿Cambiar a \"{name}\"? Tu progreso actual se guardará.",
         lock_timeout: "⏱ Tiempo agotado. El examen se ha bloqueado. Ya puedes corregir.",
         lock_manual: "🔒 Examen bloqueado (no puedes cambiar respuestas).",
@@ -68,7 +68,10 @@ const TRANSLATIONS = {
         stats_evolution: "Evolución últimos {n} intentos",
         stats_view_title: "Panel de Rendimiento",
         btn_delete_all: "🗑️ Borrar Todo",
-        confirm_delete_all: "¿Estás seguro de que quieres borrar TODO el historial? Esta acción no se puede deshacer."
+        confirm_delete_all: "¿Estás seguro de que quieres borrar TODO el historial? Esta acción no se puede deshacer.",
+        no_weakness: "¡Excelente! No tienes fallos registrados en este examen. Intenta completar uno primero.",
+        weakness_start: "Modo Repaso iniciado con las {n} preguntas que has fallado anteriormente.",
+        weakness_title: "{name} (Repaso de Fallos)"
     },
     en: {
         subtitle: "Answers saved automatically · Timer 60:00 · Final correction",
@@ -135,7 +138,10 @@ const TRANSLATIONS = {
         stats_evolution: "Evolution of last {n} attempts",
         stats_view_title: "Performance Dashboard",
         btn_delete_all: "🗑️ Clear All",
-        confirm_delete_all: "Are you sure you want to clear ALL history? This action cannot be undone."
+        confirm_delete_all: "Are you sure you want to clear ALL history? This action cannot be undone.",
+        no_weakness: "Excellent! You have no recorded failures for this exam. Try completing one first.",
+        weakness_start: "Review Mode started with the {n} questions you previously failed.",
+        weakness_title: "{name} (Weakness Attack Review)"
     }
 };
 

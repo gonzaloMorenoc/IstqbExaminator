@@ -73,6 +73,12 @@
           <canvas id="evolutionChart"></canvas>
         </div>
 
+        <h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--accent);">Rendimiento por Capítulo (Syllabus)
+        </h3>
+        <div class="chart-container" style="position: relative; height:350px; width:100%; margin-bottom: 30px;">
+          <canvas id="topicChart"></canvas>
+        </div>
+
         <div class="top-actions" style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px;">
           <h2 id="historyTitleStats">Attempt History</h2>
           <button class="btn btn-sm danger" id="btnClearHistory">🗑️ Borrar Historial</button>
@@ -146,6 +152,16 @@
             <h2>Navegación</h2>
             <div class="nav-grid" id="navGrid"></div>
             <p class="note">Haz clic en un número para saltar a la pregunta.</p>
+          </div>
+
+          <div class="history-card">
+            <h2>Herramientas de Estudio</h2>
+            <button class="btn" id="btnWeaknessExam"
+              style="width: 100%; border-color: var(--warn); color: var(--warn);">
+              🎯 Atacar Debilidades
+            </button>
+            <p class="note">Genera un examen personalizado solo con las preguntas que has fallado en tus intentos
+              previos.</p>
           </div>
 
           <div class="history-card" id="historyCard">

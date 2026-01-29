@@ -14,7 +14,7 @@ const DEFAULT_SECONDS = 60 * 60;
 let CURRENT_EXAM_ID = "astqb_genai";
 
 // DOM Elements
-let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid;
+let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid, elBtnWeaknessExam;
 
 function initElements() {
     elExam = document.getElementById("exam");
@@ -48,6 +48,7 @@ function initElements() {
     elBtnClearHistory = document.getElementById("btnClearHistory");
     elProgressBar = document.getElementById("progressBar");
     elNavGrid = document.getElementById("navGrid");
+    elBtnWeaknessExam = document.getElementById("btnWeaknessExam");
 }
 
 // Initial selection
@@ -55,6 +56,7 @@ initElements();
 
 let timerHandle = null;
 let evolutionChart = null;
+let topicChart = null;
 
 // Intersection Observer for highlighting current question in navigation
 let navObserver = null;
@@ -112,7 +114,9 @@ function setupEventListeners() {
     elSearch.addEventListener("input", () => applySearchFilter(QUESTIONS));
     elBtnGoTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     elBtnSwitchExam.addEventListener("click", showExamSwitcher);
+    elBtnSwitchExam.addEventListener("click", showExamSwitcher);
     elBtnExportHistory.addEventListener("click", exportCompleteHistory);
+    elBtnWeaknessExam.addEventListener("click", startWeaknessExam);
 
     // Setup intersection observer
     navObserver = new IntersectionObserver((entries) => {
@@ -148,6 +152,7 @@ function makeInitialState(questions) {
         locked: false,
         corrected: false,
         historySaved: false,
+        isWeaknessExam: false,
         lastTickAt: null,
         questionsMeta: { count: questions.length }
     };
@@ -1000,6 +1005,7 @@ function updateDashboard() {
         document.getElementById('statsPassRate').textContent = "0%";
         document.getElementById('statsTotalAttempts').textContent = "0";
         if (evolutionChart) evolutionChart.destroy();
+        if (topicChart) topicChart.destroy();
         elFullHistoryList.innerHTML = `<p class="note">${t('no_history')}</p>`;
         return;
     }
@@ -1014,6 +1020,7 @@ function updateDashboard() {
 
     // Render Chart
     renderEvolutionChart(allHistory);
+    renderTopicChart(allHistory);
 
     // Render Full History List
     renderFullHistory(allHistory);
@@ -1095,6 +1102,134 @@ function renderEvolutionChart(history) {
     });
 }
 
+function renderTopicChart(history) {
+    const elCanvas = document.getElementById('topicChart');
+    if (!elCanvas) return;
+    const ctx = elCanvas.getContext('2d');
+
+    // Aggregate data per topic
+    const stats = {};
+    if (typeof SYLLABUS !== 'undefined') {
+        Object.keys(SYLLABUS).forEach(k => {
+            // Default "Unknown" title just in case
+            stats[k] = { total: 0, ok: 0, title: SYLLABUS[k].title };
+        });
+    }
+
+    // Process all attempts
+    history.forEach(attempt => {
+        const examId = attempt.examId || 'astqb_genai';
+        const examData = EXAMS[examId];
+        if (!examData) return;
+
+        // Parse answer key for this exam
+        const answerKey = parseAnswerKey(examData.answers);
+        const userAnswers = attempt.answers || {};
+
+        Object.keys(userAnswers).forEach(qNumStr => {
+            const qNum = Number(qNumStr);
+            const userAns = userAnswers[qNumStr];
+
+            // Get correct answer
+            const correctAns = answerKey.get(qNum);
+            if (!correctAns) return;
+
+            // Determine correctness
+            let isCorrect = false;
+            if (Array.isArray(userAns)) {
+                const u = [...userAns].sort().join("").toUpperCase();
+                isCorrect = u === String(correctAns).toUpperCase();
+            } else if (userAns) {
+                isCorrect = String(userAns).toUpperCase() === String(correctAns).toUpperCase();
+            } else {
+                return; // Unanswered
+            }
+
+            // Find Topic via Explanation
+            const explanation = (EXPLANATIONS[examId] && EXPLANATIONS[examId][qNum]) || null;
+
+            if (explanation && explanation.syllabusRef) {
+                const chapterId = explanation.syllabusRef.split('.')[0];
+                if (stats[chapterId]) {
+                    stats[chapterId].total++;
+                    if (isCorrect) stats[chapterId].ok++;
+                }
+            }
+        });
+    });
+
+    const labels = [];
+    const data = [];
+
+    // Keys 1..N sorted
+    Object.keys(stats).sort((a, b) => Number(a) - Number(b)).forEach(k => {
+        // Filter: ISTQB GenAI Syllabus has 5 chapters. Ignore 6 and 7 if present in syllabus.js but unused.
+        if (Number(k) > 5) return;
+
+        const s = stats[k];
+
+        let title = s.title;
+        if (typeof SYLLABUS !== 'undefined' && SYLLABUS[k]) {
+            title = currentLang === 'es' ? SYLLABUS[k].title : SYLLABUS[k].titleEN;
+        }
+
+        // Shorten title
+        const shortTitle = title.length > 25 ? title.substring(0, 23) + '...' : title;
+        labels.push(`${k}. ${shortTitle}`);
+
+        const pct = s.total > 0 ? Math.round((s.ok / s.total) * 100) : 0;
+        data.push(pct);
+    });
+
+    if (topicChart) topicChart.destroy();
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#e5e7eb' : '#1e293b';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+    topicChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Performance %',
+                data: data,
+                fill: true,
+                backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                borderColor: '#8b5cf6',
+                pointBackgroundColor: '#8b5cf6',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#8b5cf6'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: { color: gridColor },
+                    grid: { color: gridColor },
+                    pointLabels: {
+                        color: textColor,
+                        font: { size: 10 }
+                    },
+                    suggestedMin: 0,
+                    suggestedMax: 100,
+                    ticks: {
+                        backdropColor: 'transparent',
+                        color: textColor,
+                        stepSize: 20
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+
 function renderFullHistory(history) {
     elFullHistoryList.innerHTML = history.map(h => `
     <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}; padding: 16px; margin-bottom: 12px; background: rgba(11, 15, 23, 0.15);">
@@ -1133,3 +1268,90 @@ function validateParsedData() {
 
 // Start the app
 init();
+
+/**
+ * Weakness Attack / Smart Review Features
+ */
+function getWeaknessQuestions(examId) {
+    const history = getAllHistory().filter(h => h.examId === examId);
+    if (history.length === 0) return [];
+
+    const examData = EXAMS[examId];
+    if (!examData) return [];
+    
+    const answerKey = parseAnswerKey(examData.answers);
+    const failedSet = new Set();
+    
+    // Analyze all history for failures
+    history.forEach(attempt => {
+        const userAnswers = attempt.answers || {};
+        Object.keys(userAnswers).forEach(qNumStr => {
+            const qNum = Number(qNumStr);
+            const userAns = userAnswers[qNumStr];
+            const correctAns = answerKey.get(qNum);
+            
+            if (!correctAns) return;
+            
+            let isCorrect = false;
+            if (Array.isArray(userAns)) {
+                 const u = [...userAns].sort().join("").toUpperCase();
+                 isCorrect = u === String(correctAns).toUpperCase();
+            } else if (userAns) {
+                 isCorrect = String(userAns).toUpperCase() === String(correctAns).toUpperCase();
+            }
+            
+            if (!isCorrect) {
+                failedSet.add(qNum);
+            }
+        });
+    });
+    
+    return Array.from(failedSet).sort((a,b) => a-b);
+}
+
+function startWeaknessExam() {
+    // 1. Get failures
+    const failedNums = getWeaknessQuestions(CURRENT_EXAM_ID);
+    
+    if (failedNums.length === 0) {
+        alert(t('no_weakness'));
+        return;
+    }
+    
+    // 2. Alert user and confirm
+    if (!confirm(t('weakness_start', {n: failedNums.length}))) return;
+    
+    // 3. Prepare Sub-Exam
+    const examData = EXAMS[CURRENT_EXAM_ID];
+    const allQuestions = parseExam(examData.text); // Helper to get fresh objects
+    
+    const filteredQuestions = allQuestions.filter(q => failedNums.includes(q.number));
+    
+    // 4. Overwrite global QUESTIONS and STATE
+    QUESTIONS = filteredQuestions;
+    STATE = makeInitialState(QUESTIONS);
+    STATE.isWeaknessExam = true;
+    
+    // 5. Update UI Context
+    const baseName = examData.name;
+    const newTitle = t('weakness_title', {name: baseName});
+    document.querySelector("header h1").textContent = newTitle;
+    
+    // 6. Reset Timer/Render
+    saveState(STATE); 
+
+    if (timerHandle) clearInterval(timerHandle);
+    renderExam(QUESTIONS, ANSWER_KEY, STATE);
+    renderNavGrid(QUESTIONS, STATE);
+    setTimerText();
+    applyLockUI(STATE);
+    updateProgressBar(QUESTIONS, STATE);
+    hideResults();
+    updateBadges(QUESTIONS, STATE);
+    
+    // Ensure we are in Exam View
+    showExamView();
+    
+    // Special note for persistency
+    // alert("Nota: Estás en modo repaso. Si recargas la página, volverás al examen completo.");
+}
