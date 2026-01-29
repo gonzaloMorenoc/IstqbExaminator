@@ -34,12 +34,20 @@ const elBadgeAnswered = document.getElementById("badgeAnswered");
 const elBadgePoints = document.getElementById("badgePoints");
 const elBtnSwitchExam = document.getElementById("btnSwitchExam");
 const elBtnGoTop = document.getElementById("btnGoTop");
+const elBtnLang = document.getElementById("btnLang");
+const elBtnStats = document.getElementById("btnStats");
+const elBtnExamView = document.getElementById("btnExamView");
+const elExamView = document.getElementById("examView");
+const elStatsView = document.getElementById("statsView");
 const elAttemptsList = document.getElementById("attemptsList");
+const elFullHistoryList = document.getElementById("fullHistoryList");
 const elBtnExportHistory = document.getElementById("btnExportHistory");
+const elBtnClearHistory = document.getElementById("btnClearHistory");
 const elProgressBar = document.getElementById("progressBar");
 const elNavGrid = document.getElementById("navGrid");
 
 let timerHandle = null;
+let evolutionChart = null;
 
 // Intersection Observer for highlighting current question in navigation
 let navObserver = null;
@@ -51,16 +59,26 @@ function setupEventListeners() {
     elBtnPlay.addEventListener("click", startTimer);
     elBtnPause.addEventListener("click", pauseTimer);
     elBtnCorrect.addEventListener("click", () => {
-        STATE.locked = true;
-        STATE.corrected = true;
-        STATE.timerRunning = false;
-        saveState(STATE);
-        applyLockUI(STATE);
-        applyCorrectionUI(QUESTIONS, ANSWER_KEY, STATE);
-        showResults();
+        const unansweredCount = QUESTIONS.length - Object.values(STATE.answers).filter(v =>
+            Array.isArray(v) ? v.length > 0 : !!v
+        ).length;
+
+        let confirmMsg = unansweredCount > 0
+            ? t('confirm_grade_unanswered', { n: unansweredCount })
+            : t('confirm_grade_all');
+
+        if (confirm(confirmMsg)) {
+            STATE.locked = true;
+            STATE.corrected = true;
+            STATE.timerRunning = false;
+            saveState(STATE);
+            applyLockUI(STATE);
+            applyCorrectionUI(QUESTIONS, ANSWER_KEY, STATE);
+            showResults();
+        }
     });
     elBtnReset.addEventListener("click", () => {
-        if (confirm("¿Seguro que quieres reiniciar este examen? Se borrará tu progreso actual.")) {
+        if (confirm(t('confirm_reset'))) {
             STATE = makeInitialState(QUESTIONS);
             saveState(STATE);
             loadExam(CURRENT_EXAM_ID);
@@ -69,6 +87,20 @@ function setupEventListeners() {
     elBtnTheme.addEventListener("click", () => {
         const current = document.documentElement.getAttribute("data-theme");
         applyTheme(current === "light" ? "dark" : "light");
+    });
+    elBtnLang.addEventListener("click", () => {
+        setLanguage(currentLang === 'es' ? 'en' : 'es');
+    });
+    elBtnStats.addEventListener("click", showStatsView);
+    elBtnExamView.addEventListener("click", showExamView);
+    elBtnClearHistory.addEventListener("click", () => {
+        if (confirm(t('confirm_delete_all'))) {
+            Object.keys(EXAMS).forEach(id => {
+                localStorage.removeItem(`exam_history_${id}`);
+            });
+            renderHistory();
+            updateDashboard();
+        }
     });
     elSearch.addEventListener("input", () => applySearchFilter(QUESTIONS));
     elBtnGoTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -122,6 +154,7 @@ function init() {
     const savedExamId = localStorage.getItem("current_exam_id") || "astqb_genai";
     loadExam(savedExamId);
     initTheme();
+    updateUIStrings(); // From i18n.js
     renderHistory();
     validateParsedData();
 }
@@ -195,17 +228,17 @@ function renderExam(questions, answerKey, state) {
       <div class="qhead">
         <div style="flex:1">
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
-            <div class="qnum">Pregunta ${q.number}</div>
+            <div class="qnum">${t('pregunta')} ${q.number}</div>
             <button class="btn-flag ${state.flagged && state.flagged[q.number] ? 'active' : ''}" 
-                    data-q="${q.number}" title="Marcar para revisar">
-              ${state.flagged && state.flagged[q.number] ? '🚩 Marcada' : '🏳️ Marcar'}
+                    data-q="${q.number}" title="${t('btn_flag_mark')}">
+              ${state.flagged && state.flagged[q.number] ? t('btn_flag_marked') : t('btn_flag_mark')}
             </button>
           </div>
           <p class="qtext">${escapeHtml(q.stem).replace(/\n/g, "<br>")}</p>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-          <div class="qpoints">${q.points} ptos</div>
-          <div class="status na" id="status${q.number}">⚪ <span>Sin corregir</span></div>
+          <div class="qpoints">${q.points} ${t('ptos')}</div>
+          <div class="status na" id="status${q.number}">⚪ <span>${t('sin_corregir')}</span></div>
         </div>
       </div>
       <fieldset>
@@ -284,7 +317,7 @@ function toggleFlag(qNum) {
     const btn = elExam.querySelector(`.btn-flag[data-q="${qNum}"]`);
     if (btn) {
         btn.classList.toggle('active', STATE.flagged[qNum]);
-        btn.innerHTML = STATE.flagged[qNum] ? '🚩 Marcada' : '🏳️ Marcar';
+        btn.innerHTML = STATE.flagged[qNum] ? t('btn_flag_marked') : t('btn_flag_mark');
     }
 
     saveState(STATE);
@@ -362,9 +395,9 @@ function updateBadges(questions, state) {
 
     const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
 
-    elBadgeCount.textContent = `Preguntas: ${questions.length}`;
-    elBadgeAnswered.textContent = `Respondidas: ${answered}/${questions.length}`;
-    elBadgePoints.textContent = `Puntos totales: ${totalPoints}`;
+    elBadgeCount.textContent = `${t('badge_questions')}: ${questions.length}`;
+    elBadgeAnswered.textContent = `${t('badge_answered')}: ${answered}/${questions.length}`;
+    elBadgePoints.textContent = `${t('badge_total_points')}: ${totalPoints}`;
 }
 
 /**
@@ -441,7 +474,7 @@ function tickTimer() {
 
         elBtnPlay.disabled = true;
         elBtnPause.disabled = true;
-        elLockNote.textContent = "⏱ Tiempo agotado. El examen se ha bloqueado. Ya puedes corregir.";
+        elLockNote.textContent = t('lock_timeout');
         elBtnCorrect.focus();
         return;
     }
@@ -461,9 +494,9 @@ function applyLockUI(state) {
     elBtnPause.disabled = state.locked || !state.timerRunning;
 
     if (state.locked) {
-        elLockNote.textContent = "🔒 Examen bloqueado (no puedes cambiar respuestas).";
+        elLockNote.textContent = t('lock_manual');
     } else {
-        elLockNote.textContent = state.timerRunning ? "⏱ Temporizador en marcha." : "⏸ Temporizador en pausa / detenido.";
+        elLockNote.textContent = state.timerRunning ? t('timer_running') : t('timer_paused');
     }
 }
 
@@ -529,17 +562,18 @@ function applyCorrectionUI(questions, answerKey, state) {
 
         if (!hasAnswered) {
             statusEl.classList.add("na");
-            statusEl.innerHTML = `⚪ <span>Sin responder</span>`;
+            statusEl.innerHTML = `⚪ <span>${t('sin_responder')}</span>`;
         } else if (isCorrect) {
             statusEl.classList.add("ok");
-            statusEl.innerHTML = `✅ <span>Correcta</span>`;
+            statusEl.innerHTML = `✅ <span>${t('correcta')}</span>`;
         } else {
             statusEl.classList.add("bad");
-            statusEl.innerHTML = `❌ <span>Incorrecta</span>`;
+            statusEl.innerHTML = `❌ <span>${t('incorrecta')}</span>`;
         }
 
         if (!isCorrect && correct) {
             correctBox.querySelector(".caText").textContent = String(correct).split("").join(", ");
+            correctBox.querySelector("strong").textContent = t('ca_label');
             correctBox.style.display = "block";
         }
     }
@@ -551,11 +585,20 @@ function showResults() {
     const pct = g.totalPoints > 0 ? Math.round((g.pointsOk / g.totalPoints) * 100) : 0;
     const passed = g.pointsOk >= requiredPoints;
 
-    elScoreLine.textContent = `Puntuación: ${g.pointsOk}/${g.totalPoints} (${pct}%) — ${passed ? "✅ APROBADO" : "❌ SUSPENSO"}`;
+    elScoreLine.textContent = t('score_template', {
+        score: g.pointsOk,
+        total: g.totalPoints,
+        pct: pct,
+        status: passed ? t('status_passed') : t('status_failed')
+    });
     elKpiOk.textContent = `${g.ok}`;
     elKpiBad.textContent = `${g.bad}`;
     elKpiNa.textContent = `${g.na}`;
-    elResultsNote.textContent = `Criterio: aprobado si ≥ ${Math.round(PASS_PERCENT * 100)}% del total (${requiredPoints} puntos sobre ${g.totalPoints}).`;
+    elResultsNote.textContent = t('criteria_template', {
+        pct: Math.round(PASS_PERCENT * 100),
+        req: requiredPoints,
+        total: g.totalPoints
+    });
     elResults.style.display = "block";
 
     if (!STATE.historySaved) {
@@ -575,7 +618,7 @@ function resetPerQuestionStatusUI() {
         const correctBox = document.getElementById(`correct${q.number}`);
         if (!statusEl || !correctBox) continue;
         statusEl.className = "status na";
-        statusEl.innerHTML = `⚪ <span>Sin corregir</span>`;
+        statusEl.innerHTML = `⚪ <span>${t('sin_corregir')}</span>`;
         correctBox.style.display = "none";
     }
 }
@@ -629,7 +672,7 @@ function renderHistory() {
     if (!elAttemptsList) return;
 
     if (uniqueHistory.length === 0) {
-        elAttemptsList.innerHTML = `<p class="note">No hay intentos registrados.</p>`;
+        elAttemptsList.innerHTML = `<p class="note">${t('no_history')}</p>`;
         return;
     }
 
@@ -645,8 +688,8 @@ function renderHistory() {
         </span>
       </div>
       <div class="attempt-actions">
-        <button class="btn btn-sm" onclick="loadExternalAttempt(${h.id})" title="Ver respuestas del intento">👁️</button>
-        <button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="Borrar este intento">🗑️</button>
+        <button class="btn btn-sm" onclick="loadExternalAttempt(${h.id})" title="${t('btn_view_attempt')}">👁️</button>
+        <button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="${t('btn_delete_attempt')}">🗑️</button>
       </div>
     </div>
   `).join("");
@@ -663,7 +706,7 @@ window.loadExternalAttempt = function (id) {
     const attempt = allHistory.find(h => h.id === id);
     if (!attempt) return;
 
-    if (confirm(`¿Quieres cargar las respuestas de este intento (${attempt.examName})? Esto reemplazará tu progreso actual.`)) {
+    if (confirm(t('confirm_load_attempt', { name: attempt.examName || attempt.examId }))) {
         if (attempt.examId && attempt.examId !== CURRENT_EXAM_ID) loadExam(attempt.examId);
         STATE.answers = JSON.parse(JSON.stringify(attempt.answers));
         STATE.corrected = true;
@@ -674,19 +717,35 @@ window.loadExternalAttempt = function (id) {
         saveState(STATE);
         renderExam(QUESTIONS, ANSWER_KEY, STATE);
         showResults();
+        showExamView();
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 };
 
 window.deleteAttempt = function (id) {
-    const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    const attempt = history.find(h => h.id === id);
-    if (!attempt) return;
+    // Find which exam this attempt belongs to
+    let foundExamId = null;
+    let history = [];
 
-    if (confirm(`¿Estás seguro de que quieres borrar el intento del ${attempt.date}?\nEsta acción no se puede deshacer.`)) {
+    for (const eid of Object.keys(EXAMS)) {
+        const key = `exam_history_${eid}`;
+        const localHistory = JSON.parse(localStorage.getItem(key) || "[]");
+        if (localHistory.some(h => h.id === id)) {
+            foundExamId = eid;
+            history = localHistory;
+            break;
+        }
+    }
+
+    if (!foundExamId) return;
+
+    if (confirm(t('confirm_delete_attempt'))) {
         const newHistory = history.filter(h => h.id !== id);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+        localStorage.setItem(`exam_history_${foundExamId}`, JSON.stringify(newHistory));
         renderHistory();
+        if (!elStatsView.classList.contains('hidden')) {
+            updateDashboard();
+        }
     }
 };
 
@@ -710,7 +769,7 @@ function exportCompleteHistory() {
     const dataStr = "window.EXTERNAL_HISTORY = " + JSON.stringify(uniqueHistory, null, 2) + ";";
 
     navigator.clipboard.writeText(dataStr).then(() => {
-        alert("¡Historial exportado! El contenido se ha copiado al portapapeles.\n\nPuedes pegarlo en el archivo 'history_data.js' para guardar tus intentos permanentemente.");
+        alert(t('export_success'));
     }).catch(err => {
         console.error("Error al copiar:", err);
         const blob = new Blob([dataStr], { type: 'text/javascript' });
@@ -740,10 +799,10 @@ function applySearchFilter(questions) {
 }
 
 function applyTheme(theme) {
-    const t = theme === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
-    localStorage.setItem(THEME_KEY, t);
-    elBtnTheme.textContent = t === "light" ? "☀️ Fondo blanco" : "🌙 Modo noche";
+    const tStr = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", tStr);
+    localStorage.setItem(THEME_KEY, tStr);
+    elBtnTheme.textContent = tStr === "light" ? t('btn_theme_light') : t('btn_theme_dark');
 }
 
 function initTheme() {
@@ -752,22 +811,177 @@ function initTheme() {
 
 function showExamSwitcher() {
     const choices = Object.keys(EXAMS);
-    let promptText = "Elige un examen:\n";
+    let promptText = t('btn_switch') + ":\n";
     choices.forEach((id, i) => {
         promptText += `${i + 1}. ${EXAMS[id].name}${id === CURRENT_EXAM_ID ? " [ACTUAL]" : ""}\n`;
     });
 
-    const choice = prompt(promptText + "\nEscribe el número del examen que quieres cargar:");
+    const choice = prompt(promptText + "\n" + t('prompt_exam_number'));
     if (choice && choices[choice - 1]) {
         const newId = choices[choice - 1];
         if (newId !== CURRENT_EXAM_ID) {
-            if (confirm(`¿Cambiar a "${EXAMS[newId].name}"? Tu progreso en el examen actual se guardará.`)) {
+            if (confirm(t('confirm_switch', { name: EXAMS[newId].name }))) {
                 if (timerHandle) pauseTimer();
                 loadExam(newId);
                 window.scrollTo({ top: 0, behavior: "smooth" });
             }
         }
     }
+}
+
+/**
+ * Stats View and Charts
+ */
+function showStatsView() {
+    elExamView.classList.add('hidden');
+    elStatsView.classList.remove('hidden');
+    elBtnStats.classList.add('hidden');
+    elBtnExamView.classList.remove('hidden');
+    updateDashboard();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showExamView() {
+    elStatsView.classList.add('hidden');
+    elExamView.classList.remove('hidden');
+    elBtnExamView.classList.add('hidden');
+    elBtnStats.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateDashboard() {
+    const allHistory = getAllHistory();
+
+    // Dashboard Strings
+    document.getElementById('statsViewTitle').textContent = t('stats_view_title');
+    document.getElementById('lblAvgScore').textContent = t('stats_avg_score');
+    document.getElementById('lblPassRate').textContent = t('stats_pass_rate');
+    document.getElementById('lblTotalExams').textContent = t('stats_total_exams');
+    document.getElementById('historyTitleStats').textContent = t('history_title');
+    document.getElementById('btnClearHistory').textContent = t('btn_delete_all');
+
+    if (allHistory.length === 0) {
+        document.getElementById('statsAvgScore').textContent = "0%";
+        document.getElementById('statsPassRate').textContent = "0%";
+        document.getElementById('statsTotalAttempts').textContent = "0";
+        if (evolutionChart) evolutionChart.destroy();
+        elFullHistoryList.innerHTML = `<p class="note">${t('no_history')}</p>`;
+        return;
+    }
+
+    // Calculate Metrics
+    const avgScore = Math.round(allHistory.reduce((acc, h) => acc + h.pct, 0) / allHistory.length);
+    const passRate = Math.round((allHistory.filter(h => h.passed).length / allHistory.length) * 100);
+
+    document.getElementById('statsAvgScore').textContent = `${avgScore}%`;
+    document.getElementById('statsPassRate').textContent = `${passRate}%`;
+    document.getElementById('statsTotalAttempts').textContent = allHistory.length;
+
+    // Render Chart
+    renderEvolutionChart(allHistory);
+
+    // Render Full History List
+    renderFullHistory(allHistory);
+}
+
+function getAllHistory() {
+    let allHistory = [];
+    Object.keys(EXAMS).forEach(id => {
+        const key = `exam_history_${id}`;
+        const local = JSON.parse(localStorage.getItem(key) || "[]");
+        allHistory = allHistory.concat(local);
+    });
+    if (window.EXTERNAL_HISTORY && Array.isArray(window.EXTERNAL_HISTORY)) {
+        allHistory = allHistory.concat(window.EXTERNAL_HISTORY);
+    }
+    const seenIds = new Set();
+    return allHistory.sort((a, b) => b.id - a.id).filter(h => {
+        if (seenIds.has(h.id)) return false;
+        seenIds.add(h.id);
+        return true;
+    });
+}
+
+function renderEvolutionChart(history) {
+    const ctx = document.getElementById('evolutionChart').getContext('2d');
+    const recentHistory = [...history].reverse().slice(-10); // Last 10 attempts
+
+    const labels = recentHistory.map(h => h.date.split(',')[0]);
+    const data = recentHistory.map(h => h.pct);
+
+    if (evolutionChart) evolutionChart.destroy();
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const color = isDark ? '#60a5fa' : '#2563eb';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const textColor = isDark ? '#e5e7eb' : '#1e293b';
+
+    evolutionChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: t('badge_total_points').split(':')[0] + ' (%)',
+                data: data,
+                borderColor: color,
+                backgroundColor: color + '20',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: t('stats_evolution', { n: recentHistory.length }),
+                    color: textColor,
+                    font: { size: 16, weight: 'bold' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: gridColor },
+                    ticks: { color: textColor }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: textColor }
+                }
+            }
+        }
+    });
+}
+
+function renderFullHistory(history) {
+    elFullHistoryList.innerHTML = history.map(h => `
+    <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}; padding: 16px; margin-bottom: 12px; background: rgba(11, 15, 23, 0.15);">
+      <div class="attempt-info" style="flex: 1;">
+        <span class="attempt-date">
+          <strong style="font-size: 1.1rem; color: var(--text);">${h.examName || h.examId}</strong><br>
+          <span style="color: var(--muted);">${h.date} | ⏱️ ${h.timeUsed || '??'}</span>
+        </span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 24px;">
+        <div style="text-align: center;">
+          <div class="label" style="font-size: 0.7rem; color: var(--muted); text-transform: uppercase;">${t('results_title')}</div>
+          <div class="attempt-score ${h.passed ? 'ok-text' : 'bad-text'}" style="font-size: 1.25rem;">
+            ${h.score}/${h.total} (${h.pct}%)
+          </div>
+        </div>
+        <div class="attempt-actions">
+          <button class="btn btn-sm" onclick="loadExternalAttempt(${h.id})" title="${t('btn_view_attempt')}">👁️</button>
+          <button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="${t('btn_delete_attempt')}">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
 }
 
 function validateParsedData() {

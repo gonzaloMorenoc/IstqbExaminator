@@ -1,0 +1,17 @@
+{
+  "name": "IstqbExaminator",
+  "short_name": "Examinator",
+  "description": "Simulador de exámenes interactivo para ASTQB/ISTQB GenAI",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#60a5fa",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
