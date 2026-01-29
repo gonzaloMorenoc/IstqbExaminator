@@ -1,72 +1,40 @@
-# IstqbExaminator
+# Simulador de examen ISTQB GenAI
 
-Simulador interactivo de examenes para la certificacion ISTQB y ASTQB GenAI.
+Herramienta de estudio interactiva y no oficial para preparar la certificación **ISTQB® Certified Tester Generative AI Testing (CT-GenAI)**
 
-## Caracteristicas principales
+Esta aplicación simula el entorno de examen real permitiéndote practicar, revisar explicaciones detalladas y analizar tus puntos débiles mediante inteligencia de datos.
 
-- Simulacion de examen con tiempo limite configurado.
-- Soporte para multiples idiomas (Español e Ingles).
-- Sistema de correccion automatica con visualizacion de respuestas correctas.
-- Panel de estadisticas integrado con graficas de evolucion.
-- Historial de intentos guardado de forma local.
-- Funcionamiento fuera de linea mediante capacidad PWA (Progressive Web App).
-- Sistema de busqueda inteligente en preguntas y opciones.
-- Modo noche y modo claro persistente.
+##  Características Principales
 
-## Requisitos previos
+###  Estudio Inteligente
+- **Explicaciones Bilingües**: Cada pregunta incluye una explicación detallada en **Español e Inglés**, fundamentada con citas directas del Syllabus oficial v1.0.
+- **Modo "Atacar Debilidades"**: Algoritmo inteligente que detecta tus fallos históricos y genera un examen personalizado compuesto **exclusivamente** por las preguntas que has fallado anteriormente.
+- **Mapeo del Syllabus**: Todas las preguntas están vinculadas a su capítulo correspondiente (Ingeniería de Prompts, Riesgos, Infraestructura, etc.).
 
-Es necesario tener instalado Node.js en el sistema para ejecutar el entorno de desarrollo y las pruebas unitarias.
+###  Analíticas Avanzadas
+- **Dashboard de Rendimiento**: Visualiza tu evolución temporal, puntuación media y tasa de aprobados.
+- **Gráfico de Radar por Temas**: Un mapa de competencias visual que te muestra en qué áreas del temario eres fuerte y cuáles necesitas repasar más.
 
-## Instalacion
+### Experiencia de Usuario
+- **Simulación Realista**: Examen de 40 preguntas con temporizador de 60 minutos y bloqueo automático al finalizar.
+- **Privacidad Total**: Tu progreso se guarda localmente en tu navegador. No requiere registro ni envía datos a la nube.
+- **PWA (Offline)**: Instálala como una app nativa en tu móvil o escritorio y practica sin conexión a internet.
+- **Interfaz Adaptable**: Soporte completo para **Modo Oscuro** y Claro.
 
-Para instalar las dependencias necesarias, ejecute el siguiente comando:
+##  Tecnologías
 
-```bash
-npm install
-```
+Proyecto desarrollado con estándares web modernos y rendimiento optimizado:
+- **Core**: HTML5, Vanilla CSS3, JavaScript (ES6+).
+- **Analíticas**: Chart.js.
+- **Arquitectura**: Single Page Application (SPA) con persistencia en LocalStorage.
 
-## Desarrollo y ejecucion
+##  Aviso Legal (Disclaimer)
 
-Para iniciar el servidor de desarrollo local:
+**Herramienta de Estudio No Oficial.** Este proyecto es un recurso educativo gratuito.
 
-```bash
-npm run dev
-```
+*   **Marcas:** ISTQB® es una marca registrada del *International Software Testing Qualifications Board*. Este proyecto **no** está afiliado, respaldado ni conectado con ISTQB® de ninguna manera.
+*   **Fuente del contenido:** Las preguntas de práctica provienen de los **Exámenes de Muestra Públicos (Sample Exams)** disponibilizados por ISTQB® y ASTQB. Se utilizan aquí bajo principios de **Uso Justo (Fair Use)** con fines exclusivamente educativos.
+*   **Licencia:** El código de la aplicación es libre. El contenido textual de las preguntas pertenece a sus respectivos propietarios.
 
-Este comando iniciara un servidor local (usualmente en http://localhost:5173) y abrira la aplicacion en el navegador.
-
-## Pruebas unitarias
-
-El proyecto utiliza Vitest para garantizar la integridad del codigo.
-
-- Ejecutar las pruebas una vez:
-  ```bash
-  npm test
-  ```
-
-- Ejecutar las pruebas en modo observacion (watch mode):
-  ```bash
-  npm run test:watch
-  ```
-
-- Generar informe de cobertura de codigo:
-  ```bash
-  npm run test:coverage
-  ```
-
-## Estructura del proyecto
-
-- /js: Logica principal, utilidades e internacionalizacion.
-- /css: Estilos generales del simulador.
-- /tests: Suite de pruebas unitarias y configuracion de entorno.
-- /public: Recursos estaticos e iconos de la aplicacion.
-- index.html: Punto de entrada principal de la aplicacion.
-- service-worker.js: Configuracion para el soporte offline.
-
-## Tecnologias utilizadas
-
-- JavaScript Vanilla y Modulos ESM.
-- HTML5 y CSS3.
-- Chart.js para la visualizacion de datos.
-- Vite como servidor de desarrollo y empaquetador.
-- Vitest y jsdom para el entorno de pruebas.
+---
+*Hecho para ayudar a la comunidad de QA a certificarse en IA.*
