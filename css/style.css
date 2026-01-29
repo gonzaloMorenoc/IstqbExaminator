@@ -725,3 +725,142 @@ fieldset {
   border-color: #cbd5e1;
   background: #f8fafc;
 }
+
+/* Explanation Button */
+.btn-explanation {
+  margin-top: 10px;
+  background: rgba(96, 165, 250, .08);
+  border: 1px solid rgba(96, 165, 250, .3);
+  color: var(--accent);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all .2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.btn-explanation:hover {
+  background: rgba(96, 165, 250, .15);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.btn-explanation:active {
+  transform: translateY(0);
+}
+
+/* Explanation Content */
+.explanation {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(96, 165, 250, .3);
+  background: rgba(96, 165, 250, .05);
+  display: none;
+  animation: slideDown .3s ease;
+}
+
+.explanation.show {
+  display: block;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.explanation-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.explanation-text {
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.explanation-syllabus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(11, 15, 23, .3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.explanation-keypoints {
+  margin-top: 12px;
+}
+
+.explanation-keypoints summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.85rem;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.explanation-keypoints summary:hover {
+  color: var(--text);
+}
+
+.explanation-keypoints ul {
+  margin: 8px 0 0 0;
+  padding-left: 20px;
+}
+
+.explanation-keypoints li {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.explanation-keypoints li::marker {
+  color: var(--accent);
+}
+
+/* Light theme adjustments */
+[data-theme="light"] .btn-explanation {
+  background: rgba(37, 99, 235, .08);
+  border-color: rgba(37, 99, 235, .3);
+  color: #2563eb;
+}
+
+[data-theme="light"] .btn-explanation:hover {
+  background: rgba(37, 99, 235, .15);
+  border-color: #2563eb;
+}
+
+[data-theme="light"] .explanation {
+  background: rgba(37, 99, 235, .03);
+  border-color: rgba(37, 99, 235, .2);
+}
+
+[data-theme="light"] .explanation-syllabus {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}

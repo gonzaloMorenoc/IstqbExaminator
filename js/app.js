@@ -161,7 +161,7 @@ function init() {
     const savedExamId = localStorage.getItem("current_exam_id") || "astqb_genai";
     loadExam(savedExamId);
     initTheme();
-    updateUIStrings(); // From i18n.js
+    updateUIStrings(); // From i18n.js // End of app.js - v2.1 with bilingual support
     renderHistory();
     validateParsedData();
 }
@@ -254,6 +254,12 @@ function renderExam(questions, answerKey, state) {
         <div class="correct-answer" id="correct${q.number}">
           <strong>Correcta:</strong> <span class="caText"></span>
         </div>
+        ${hasExplanation(CURRENT_EXAM_ID, q.number) ? `
+        <button class="btn-explanation" id="btnExpl${q.number}" data-q="${q.number}" style="display:none;">
+          ${currentLang === 'en' ? '📖 View Explanation' : '📖 Ver Explicación'}
+        </button>
+        <div class="explanation" id="expl${q.number}"></div>
+        ` : ''}
       </fieldset>
     `;
         const optsDiv = qEl.querySelector(`#opts${q.number}`);
@@ -285,6 +291,15 @@ function renderExam(questions, answerKey, state) {
         btn.onclick = (e) => {
             const qNum = btn.dataset.q;
             toggleFlag(qNum);
+            e.preventDefault();
+        };
+    });
+
+    // Setup explanation clicks
+    elExam.querySelectorAll('.btn-explanation').forEach(btn => {
+        btn.onclick = (e) => {
+            const qNum = parseInt(btn.dataset.q);
+            toggleExplanation(qNum);
             e.preventDefault();
         };
     });
@@ -329,6 +344,110 @@ function toggleFlag(qNum) {
 
     saveState(STATE);
     updateNavGridStatus(qNum);
+}
+
+function toggleExplanation(qNum) {
+    const explDiv = document.getElementById(`expl${qNum}`);
+    const btn = document.getElementById(`btnExpl${qNum}`);
+
+    if (!explDiv || !btn) return;
+
+    // Localized button labels
+    const btnLabels = {
+        es: {
+            show: '📖 Ver Explicación',
+            hide: '📖 Ocultar Explicación'
+        },
+        en: {
+            show: '📖 View Explanation',
+            hide: '📖 Hide Explanation'
+        }
+    };
+
+    const labels = btnLabels[currentLang] || btnLabels.es;
+
+    if (explDiv.classList.contains('show')) {
+        explDiv.classList.remove('show');
+        btn.textContent = labels.show;
+    } else {
+        // Render explanation if not already rendered
+        if (!explDiv.innerHTML) {
+            renderExplanation(qNum, explDiv);
+        }
+        explDiv.classList.add('show');
+        btn.textContent = labels.hide;
+    }
+}
+
+function renderExplanation(qNum, container) {
+    const explanation = getExplanation(CURRENT_EXAM_ID, qNum);
+    if (!explanation) return;
+
+    const section = getSyllabusSection(explanation.syllabusRef);
+    const sectionTitle = section ? (currentLang === 'es' ? section.title : section.titleEN) : '';
+
+    // Get localized text
+    const explText = getLocalizedText(explanation.text, currentLang);
+    const explKeyPoints = getLocalizedText(explanation.keyPoints, currentLang);
+    const explQuote = getLocalizedText(explanation.syllabusQuote, currentLang);
+
+    // Localized labels
+    const labels = {
+        es: {
+            header: '💡 Explicación',
+            section: '📚 Sección',
+            keyPoints: '🔑 Puntos Clave',
+            quote: '📖 Cita del Syllabus'
+        },
+        en: {
+            header: '💡 Explanation',
+            section: '📚 Section',
+            keyPoints: '🔑 Key Points',
+            quote: '📖 Syllabus Quote'
+        }
+    };
+
+    const label = labels[currentLang] || labels.es;
+
+    let html = `
+        <div class="explanation-header">
+            ${label.header}
+        </div>
+        <div class="explanation-text">${explText}</div>
+    `;
+
+    if (explanation.syllabusRef && sectionTitle) {
+        html += `
+            <div class="explanation-syllabus">
+                ${label.section} ${explanation.syllabusRef}: ${sectionTitle}
+            </div>
+        `;
+    }
+
+    if (explKeyPoints && explKeyPoints.length > 0) {
+        html += `
+            <details class="explanation-keypoints">
+                <summary>${label.keyPoints}</summary>
+                <ul>
+                    ${explKeyPoints.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            </details>
+        `;
+    }
+
+    // Show syllabus quote in current language
+    if (explQuote) {
+        html += `
+            <details class="explanation-keypoints" style="margin-top: 8px;">
+                <summary>${label.quote}</summary>
+                <div style="padding: 8px 0; font-style: italic; color: var(--muted);">
+                    "${explQuote}"
+                </div>
+            </details>
+        `;
+    }
+
+    container.innerHTML = html;
 }
 
 function updateProgressBar(questions, state) {
@@ -578,10 +697,17 @@ function applyCorrectionUI(questions, answerKey, state) {
             statusEl.innerHTML = `❌ <span>${t('incorrecta')}</span>`;
         }
 
+
         if (!isCorrect && correct) {
             correctBox.querySelector(".caText").textContent = String(correct).split("").join(", ");
             correctBox.querySelector("strong").textContent = t('ca_label');
             correctBox.style.display = "block";
+        }
+
+        // Show explanation button if available
+        const explBtn = document.getElementById(`btnExpl${q.number}`);
+        if (explBtn && hasExplanation(CURRENT_EXAM_ID, q.number)) {
+            explBtn.style.display = 'inline-flex';
         }
     }
 }
