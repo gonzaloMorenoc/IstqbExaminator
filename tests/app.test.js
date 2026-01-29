@@ -168,10 +168,10 @@ describe('App Functions', () => {
             expect(document.documentElement.getAttribute("data-theme")).not.toBe(current);
         });
 
-        it('should handle export error and fallback to download', () => {
+        it('should handle export error and fallback to download', async () => {
             navigator.clipboard = { writeText: vi.fn().mockRejectedValue('error') };
             const linkSpy = vi.spyOn(document, 'createElement');
-            app.exportCompleteHistory();
+            await app.exportCompleteHistory();
             expect(linkSpy).toHaveBeenCalledWith('a');
         });
 
@@ -179,6 +179,7 @@ describe('App Functions', () => {
             app.STATE.remainingSeconds = 1;
             app.STATE.timerRunning = true;
             app.STATE.locked = false;
+            app.STATE.lastTickAt = Date.now() - 1500; // Force deltaSec > 0
             app.tickTimer(); // Should reach 0
             expect(app.STATE.remainingSeconds).toBe(0);
             expect(app.STATE.locked).toBe(true);

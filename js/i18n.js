@@ -145,6 +145,15 @@ export function setLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('app_lang', lang);
     updateUIStrings();
+    // Re-render if functions are available in global scope
+    if (typeof renderExam === 'function' && typeof QUESTIONS !== 'undefined') {
+        renderExam(QUESTIONS, ANSWER_KEY, STATE);
+        renderNavGrid(QUESTIONS, STATE);
+        updateBadges(QUESTIONS, STATE);
+        if (typeof elStatsView !== 'undefined' && !elStatsView.classList.contains('hidden')) {
+            updateDashboard();
+        }
+    }
 }
 
 export function t(key, data = {}) {

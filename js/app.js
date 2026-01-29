@@ -1,19 +1,16 @@
-/**
- * Main application logic for the Exam Application
- */
-import { t, setLanguage, currentLang, updateUIStrings } from './i18n.js';
-import { clamp, formatMMSS, escapeHtml, parseAnswerKey, parseExam } from './utils.js';
 import { EXAMS } from './exams_data.js';
+import { setLanguage, t, currentLang, updateUIStrings } from './i18n.js';
+import { clamp, pad2, formatMMSS, parseAnswerKey, parseExam, normalizeLineBreaks, escapeHtml } from './utils.js';
 
-const PASS_PERCENT = 0.65;
+export const PASS_PERCENT = 0.65;
 export let QUESTIONS = [];
 export let ANSWER_KEY = new Map();
 export let STATE = {};
 
 export let STORAGE_KEY = "";
 export let HISTORY_KEY = "";
-const THEME_KEY = "exam_theme";
-const DEFAULT_SECONDS = 60 * 60;
+export const THEME_KEY = "exam_theme";
+export const DEFAULT_SECONDS = 60 * 60;
 export let CURRENT_EXAM_ID = "astqb_genai";
 
 // DOM Elements
@@ -56,11 +53,11 @@ export function initElements() {
 // Initial selection
 initElements();
 
-export let timerHandle = null;
-export let evolutionChart = null;
+let timerHandle = null;
+let evolutionChart = null;
 
 // Intersection Observer for highlighting current question in navigation
-export let navObserver = null;
+let navObserver = null;
 
 /**
  * Event Listeners
@@ -100,12 +97,6 @@ export function setupEventListeners() {
     });
     elBtnLang.addEventListener("click", () => {
         setLanguage(currentLang === 'es' ? 'en' : 'es');
-        renderExam(QUESTIONS, ANSWER_KEY, STATE);
-        renderNavGrid(QUESTIONS, STATE);
-        updateBadges(QUESTIONS, STATE);
-        if (!elStatsView.classList.contains('hidden')) {
-            updateDashboard();
-        }
     });
     elBtnStats.addEventListener("click", showStatsView);
     elBtnExamView.addEventListener("click", showExamView);
@@ -786,7 +777,7 @@ export function exportCompleteHistory() {
 
     const dataStr = "window.EXTERNAL_HISTORY = " + JSON.stringify(uniqueHistory, null, 2) + ";";
 
-    navigator.clipboard.writeText(dataStr).then(() => {
+    return navigator.clipboard.writeText(dataStr).then(() => {
         alert(t('export_success'));
     }).catch(err => {
         console.error("Error al copiar:", err);
@@ -1014,7 +1005,7 @@ export function validateParsedData() {
     }
 }
 
-// Start the app if not in testing environment
+// Start the app only if not in a test environment
 if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
     init();
 }
