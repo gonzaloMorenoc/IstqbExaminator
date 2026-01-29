@@ -2,7 +2,7 @@
  * Hardcoded exam data
  */
 
-export const EXAMS = {
+const EXAMS = {
         "astqb_genai": {
                 name: "Examen ASTQB CT-GenAI",
                 text: `

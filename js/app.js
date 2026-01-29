@@ -1,22 +1,22 @@
-import { EXAMS } from './exams_data.js';
-import { setLanguage, t, currentLang, updateUIStrings } from './i18n.js';
-import { clamp, pad2, formatMMSS, parseAnswerKey, parseExam, normalizeLineBreaks, escapeHtml } from './utils.js';
+/**
+ * Main application logic for the Exam Application
+ */
 
-export const PASS_PERCENT = 0.65;
-export let QUESTIONS = [];
-export let ANSWER_KEY = new Map();
-export let STATE = {};
+const PASS_PERCENT = 0.65;
+let QUESTIONS = [];
+let ANSWER_KEY = new Map();
+let STATE = {};
 
-export let STORAGE_KEY = "";
-export let HISTORY_KEY = "";
-export const THEME_KEY = "exam_theme";
-export const DEFAULT_SECONDS = 60 * 60;
-export let CURRENT_EXAM_ID = "astqb_genai";
+let STORAGE_KEY = "";
+let HISTORY_KEY = "";
+const THEME_KEY = "exam_theme";
+const DEFAULT_SECONDS = 60 * 60;
+let CURRENT_EXAM_ID = "astqb_genai";
 
 // DOM Elements
-export let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid;
+let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid;
 
-export function initElements() {
+function initElements() {
     elExam = document.getElementById("exam");
     elTimeText = document.getElementById("timeText");
     elBtnPlay = document.getElementById("btnPlay");
@@ -62,7 +62,7 @@ let navObserver = null;
 /**
  * Event Listeners
  */
-export function setupEventListeners() {
+function setupEventListeners() {
     elBtnPlay.addEventListener("click", startTimer);
     elBtnPause.addEventListener("click", pauseTimer);
     elBtnCorrect.addEventListener("click", () => {
@@ -128,18 +128,18 @@ export function setupEventListeners() {
 /**
  * State Management
  */
-export function loadState() {
+function loadState() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
     } catch { return null; }
 }
 
-export function saveState(state) {
+function saveState(state) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-export function makeInitialState(questions) {
+function makeInitialState(questions) {
     return {
         answers: {},
         flagged: {}, // New: Tracking flagged questions
@@ -156,7 +156,7 @@ export function makeInitialState(questions) {
 /**
  * Application Core
  */
-export function init() {
+function init() {
     setupEventListeners();
     const savedExamId = localStorage.getItem("current_exam_id") || "astqb_genai";
     loadExam(savedExamId);
@@ -166,7 +166,7 @@ export function init() {
     validateParsedData();
 }
 
-export function loadExam(examId) {
+function loadExam(examId) {
     if (!EXAMS[examId]) examId = "astqb_genai";
     CURRENT_EXAM_ID = examId;
     localStorage.setItem("current_exam_id", examId);
@@ -224,7 +224,7 @@ export function loadExam(examId) {
 /**
  * UI Rendering
  */
-export function renderExam(questions, answerKey, state) {
+function renderExam(questions, answerKey, state) {
     elExam.innerHTML = "";
     const frag = document.createDocumentFragment();
     for (const q of questions) {
@@ -294,7 +294,7 @@ export function renderExam(questions, answerKey, state) {
     updateBadges(questions, state);
 }
 
-export function onAnswerChange(q, letter, checked) {
+function onAnswerChange(q, letter, checked) {
     if (q.multiple) {
         const current = Array.isArray(STATE.answers[q.number]) ? [...STATE.answers[q.number]] : [];
         const idx = current.indexOf(letter);
@@ -316,7 +316,7 @@ export function onAnswerChange(q, letter, checked) {
     updateNavGridStatus(q.number, true);
 }
 
-export function toggleFlag(qNum) {
+function toggleFlag(qNum) {
     if (STATE.locked) return;
     if (!STATE.flagged) STATE.flagged = {};
     STATE.flagged[qNum] = !STATE.flagged[qNum];
@@ -331,7 +331,7 @@ export function toggleFlag(qNum) {
     updateNavGridStatus(qNum);
 }
 
-export function updateProgressBar(questions, state) {
+function updateProgressBar(questions, state) {
     const answered = questions.reduce((acc, q) => {
         const v = state.answers[q.number];
         if (q.multiple) return acc + ((Array.isArray(v) && v.length) ? 1 : 0);
@@ -342,7 +342,7 @@ export function updateProgressBar(questions, state) {
     elProgressBar.style.width = `${pct}%`;
 }
 
-export function renderNavGrid(questions, state) {
+function renderNavGrid(questions, state) {
     elNavGrid.innerHTML = "";
     questions.forEach(q => {
         const item = document.createElement("div");
@@ -375,7 +375,7 @@ export function renderNavGrid(questions, state) {
     });
 }
 
-export function updateNavGridStatus(qNum, answered) {
+function updateNavGridStatus(qNum, answered) {
     const item = document.getElementById(`nav-q${qNum}`);
     if (!item) return;
 
@@ -387,13 +387,13 @@ export function updateNavGridStatus(qNum, answered) {
     }
 }
 
-export function updateNavHighlight(activeQNum) {
+function updateNavHighlight(activeQNum) {
     elNavGrid.querySelectorAll('.nav-item').forEach(item => {
         item.classList.toggle('current', item.id === `nav-q${activeQNum}`);
     });
 }
 
-export function updateBadges(questions, state) {
+function updateBadges(questions, state) {
     const answered = questions.reduce((acc, q) => {
         const v = state.answers[q.number];
         if (q.multiple) return acc + ((Array.isArray(v) && v.length) ? 1 : 0);
@@ -410,7 +410,7 @@ export function updateBadges(questions, state) {
 /**
  * Timer Logic
  */
-export function setTimerText() {
+function setTimerText() {
     elTimeText.textContent = formatMMSS(STATE.remainingSeconds);
     if (STATE.remainingSeconds <= 60 && STATE.remainingSeconds > 0) {
         elTimeText.style.color = "var(--warn)";
@@ -421,7 +421,7 @@ export function setTimerText() {
     }
 }
 
-export function startTimer() {
+function startTimer() {
     if (STATE.locked) return;
     if (STATE.timerRunning) return;
 
@@ -436,7 +436,7 @@ export function startTimer() {
     timerHandle = setInterval(tickTimer, 250);
 }
 
-export function pauseTimer() {
+function pauseTimer() {
     if (!STATE.timerRunning) return;
     tickTimer();
 
@@ -453,7 +453,7 @@ export function pauseTimer() {
     }
 }
 
-export function tickTimer() {
+function tickTimer() {
     if (!STATE.timerRunning || STATE.locked) return;
 
     const now = Date.now();
@@ -490,7 +490,7 @@ export function tickTimer() {
     setTimerText();
 }
 
-export function applyLockUI(state) {
+function applyLockUI(state) {
     const inputs = document.querySelectorAll("#exam input");
     inputs.forEach(inp => inp.disabled = state.locked);
 
@@ -510,7 +510,7 @@ export function applyLockUI(state) {
 /**
  * Grading and Results
  */
-export function gradeExam(questions, answerKey, state) {
+function gradeExam(questions, answerKey, state) {
     let ok = 0, bad = 0, na = 0;
     let pointsOk = 0;
     const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
@@ -539,7 +539,7 @@ export function gradeExam(questions, answerKey, state) {
     return { ok, bad, na, pointsOk, totalPoints };
 }
 
-export function applyCorrectionUI(questions, answerKey, state) {
+function applyCorrectionUI(questions, answerKey, state) {
     for (const q of questions) {
         const correct = answerKey.get(q.number);
         const user = state.answers[q.number];
@@ -586,7 +586,7 @@ export function applyCorrectionUI(questions, answerKey, state) {
     }
 }
 
-export function showResults() {
+function showResults() {
     const g = gradeExam(QUESTIONS, ANSWER_KEY, STATE);
     const requiredPoints = Math.ceil(g.totalPoints * PASS_PERCENT);
     const pct = g.totalPoints > 0 ? Math.round((g.pointsOk / g.totalPoints) * 100) : 0;
@@ -615,11 +615,11 @@ export function showResults() {
     }
 }
 
-export function hideResults() {
+function hideResults() {
     elResults.style.display = "none";
 }
 
-export function resetPerQuestionStatusUI() {
+function resetPerQuestionStatusUI() {
     for (const q of QUESTIONS) {
         const statusEl = document.getElementById(`status${q.number}`);
         const correctBox = document.getElementById(`correct${q.number}`);
@@ -633,7 +633,7 @@ export function resetPerQuestionStatusUI() {
 /**
  * History
  */
-export function saveAttemptToHistory(results, percentage, passed) {
+function saveAttemptToHistory(results, percentage, passed) {
     const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
     const timeUsedSec = DEFAULT_SECONDS - STATE.remainingSeconds;
     const attempt = {
@@ -655,7 +655,7 @@ export function saveAttemptToHistory(results, percentage, passed) {
     renderHistory();
 }
 
-export function renderHistory() {
+function renderHistory() {
     let allHistory = [];
     Object.keys(EXAMS).forEach(id => {
         const key = `exam_history_${id}`;
@@ -702,7 +702,7 @@ export function renderHistory() {
   `).join("");
 }
 
-export function loadExternalAttempt(id) {
+function loadExternalAttempt(id) {
     let allHistory = [];
     Object.keys(EXAMS).forEach(eid => {
         const key = `exam_history_${eid}`;
@@ -730,7 +730,7 @@ export function loadExternalAttempt(id) {
 }
 window.loadExternalAttempt = loadExternalAttempt;
 
-export function deleteAttempt(id) {
+function deleteAttempt(id) {
     // Find which exam this attempt belongs to
     let foundExamId = null;
     let history = [];
@@ -758,7 +758,7 @@ export function deleteAttempt(id) {
 }
 window.deleteAttempt = deleteAttempt;
 
-export function exportCompleteHistory() {
+function exportCompleteHistory() {
     let allHistory = [];
     Object.keys(EXAMS).forEach(id => {
         const key = `exam_history_${id}`;
@@ -793,7 +793,7 @@ export function exportCompleteHistory() {
 /**
  * Search and Themes
  */
-export function applySearchFilter(questions) {
+function applySearchFilter(questions) {
     const term = (elSearch.value || "").trim().toLowerCase();
     for (const q of questions) {
         const sec = document.getElementById(`q${q.number}`);
@@ -807,18 +807,18 @@ export function applySearchFilter(questions) {
     }
 }
 
-export function applyTheme(theme) {
+function applyTheme(theme) {
     const tStr = theme === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", tStr);
     localStorage.setItem(THEME_KEY, tStr);
     elBtnTheme.textContent = tStr === "light" ? t('btn_theme_light') : t('btn_theme_dark');
 }
 
-export function initTheme() {
+function initTheme() {
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 }
 
-export function showExamSwitcher() {
+function showExamSwitcher() {
     const choices = Object.keys(EXAMS);
     let promptText = t('btn_switch') + ":\n";
     choices.forEach((id, i) => {
@@ -841,7 +841,7 @@ export function showExamSwitcher() {
 /**
  * Stats View and Charts
  */
-export function showStatsView() {
+function showStatsView() {
     elExamView.classList.add('hidden');
     elStatsView.classList.remove('hidden');
     elBtnStats.classList.add('hidden');
@@ -850,7 +850,7 @@ export function showStatsView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-export function showExamView() {
+function showExamView() {
     elStatsView.classList.add('hidden');
     elExamView.classList.remove('hidden');
     elBtnExamView.classList.add('hidden');
@@ -858,7 +858,7 @@ export function showExamView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-export function updateDashboard() {
+function updateDashboard() {
     const allHistory = getAllHistory();
 
     // Dashboard Strings
@@ -893,7 +893,7 @@ export function updateDashboard() {
     renderFullHistory(allHistory);
 }
 
-export function getAllHistory() {
+function getAllHistory() {
     let allHistory = [];
     Object.keys(EXAMS).forEach(id => {
         const key = `exam_history_${id}`;
@@ -912,7 +912,7 @@ export function getAllHistory() {
     });
 }
 
-export function renderEvolutionChart(history) {
+function renderEvolutionChart(history) {
     const ctx = document.getElementById('evolutionChart').getContext('2d');
     const recentHistory = [...history].reverse().slice(-10); // Last 10 attempts
 
@@ -969,7 +969,7 @@ export function renderEvolutionChart(history) {
     });
 }
 
-export function renderFullHistory(history) {
+function renderFullHistory(history) {
     elFullHistoryList.innerHTML = history.map(h => `
     <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}; padding: 16px; margin-bottom: 12px; background: rgba(11, 15, 23, 0.15);">
       <div class="attempt-info" style="flex: 1;">
@@ -994,7 +994,7 @@ export function renderFullHistory(history) {
   `).join("");
 }
 
-export function validateParsedData() {
+function validateParsedData() {
     const missingInKey = QUESTIONS.map(q => q.number).filter(n => !ANSWER_KEY.has(n));
     if (missingInKey.length) console.warn("Faltan respuestas correctas para:", missingInKey);
     const maxQ = QUESTIONS.length ? QUESTIONS[QUESTIONS.length - 1].number : 0;
@@ -1005,7 +1005,5 @@ export function validateParsedData() {
     }
 }
 
-// Start the app only if not in a test environment
-if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
-    init();
-}
+// Start the app
+init();

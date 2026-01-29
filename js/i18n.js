@@ -2,7 +2,7 @@
  * Internationalization (i18n) Module
  */
 
-export const TRANSLATIONS = {
+const TRANSLATIONS = {
     es: {
         subtitle: "Respuestas guardadas automáticamente · Temporizador 60:00 · Corrección al final",
         timer_remaining: "Tiempo restante",
@@ -139,9 +139,9 @@ export const TRANSLATIONS = {
     }
 };
 
-export let currentLang = localStorage.getItem('app_lang') || 'es';
+let currentLang = localStorage.getItem('app_lang') || 'es';
 
-export function setLanguage(lang) {
+function setLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('app_lang', lang);
     updateUIStrings();
@@ -156,7 +156,7 @@ export function setLanguage(lang) {
     }
 }
 
-export function t(key, data = {}) {
+function t(key, data = {}) {
     let text = TRANSLATIONS[currentLang][key] || key;
     Object.keys(data).forEach(k => {
         text = text.replace(`{${k}}`, data[k]);
@@ -164,7 +164,7 @@ export function t(key, data = {}) {
     return text;
 }
 
-export function updateUIStrings() {
+function updateUIStrings() {
     document.querySelector('.subtitle').textContent = t('subtitle');
     document.querySelector('.timer small').textContent = t('timer_remaining');
     document.getElementById('btnPlay').innerHTML = t('btn_play');
