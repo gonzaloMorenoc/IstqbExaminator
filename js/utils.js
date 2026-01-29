@@ -2,26 +2,26 @@
  * Utility functions for the Exam Application
  */
 
-function clamp(n, min, max) {
+export function clamp(n, min, max) {
     return Math.max(min, Math.min(max, n));
 }
 
-function pad2(n) {
+export function pad2(n) {
     return String(n).padStart(2, "0");
 }
 
-function formatMMSS(totalSeconds) {
+export function formatMMSS(totalSeconds) {
     const s = Math.max(0, Math.floor(totalSeconds));
     const mm = Math.floor(s / 60);
     const ss = s % 60;
     return `${pad2(mm)}:${pad2(ss)}`;
 }
 
-function normalizeLineBreaks(txt) {
+export function normalizeLineBreaks(txt) {
     return (txt || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 }
 
-function escapeHtml(str) {
+export function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": "&#039;"
     }[m]));
@@ -30,7 +30,7 @@ function escapeHtml(str) {
 /**
  * Parses the raw answer key string into a Map
  */
-function parseAnswerKey(raw) {
+export function parseAnswerKey(raw) {
     const map = new Map();
     const lines = normalizeLineBreaks(raw).split("\n");
     for (const line0 of lines) {
@@ -49,7 +49,7 @@ function parseAnswerKey(raw) {
 /**
  * Parses the raw exam text into an array of question objects
  */
-function parseExam(text) {
+export function parseExam(text) {
     const t = normalizeLineBreaks(text);
     const rawLines = t.split("\n");
     const lines = rawLines.map(l => l.replace(/\s+$/, ""));

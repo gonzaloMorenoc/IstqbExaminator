@@ -2,10 +2,10 @@
  * Hardcoded exam data
  */
 
-const EXAMS = {
-    "astqb_genai": {
-        name: "Examen ASTQB CT-GenAI",
-        text: `
+export const EXAMS = {
+        "astqb_genai": {
+                name: "Examen ASTQB CT-GenAI",
+                text: `
 1. (1 pto) ¿Cuál de las siguientes opciones utiliza técnicas de aprendizaje profundo para crear contenido nuevo?
 a. IA Simbólica
 b. Aprendizaje automático clásico
@@ -251,7 +251,7 @@ b. Los testers senior
 c. El gerente de pruebas (Test Manager)
 d. El maestro de IA (AI master)
         `.trim(),
-        answers: `
+                answers: `
 1: D
 2: B
 3: B
@@ -293,10 +293,10 @@ d. El maestro de IA (AI master)
 39: A
 40: C
         `.trim()
-    },
-    "istqb_genai": {
-        name: "Examen ISTQB CT-GenAI",
-        text: `
+        },
+        "istqb_genai": {
+                name: "Examen ISTQB CT-GenAI",
+                text: `
 Pregunta: 01
 Puntos: 01
 Identificar la asociación entre cada tipo de tecnología de IA (1-4) con su descripción CORRECTA (A-D):
@@ -644,7 +644,7 @@ b) Jefes cambian de gestión de proyectos a comprensión interna técnica comple
 c) Probadores cambian a supervisión de procesos (responsabilidad de jefes).
 d) Jefes dependen únicamente de IA para productividad.
         `.trim(),
-        answers: `
+                answers: `
 1: D
 2: C
 3: B
@@ -686,5 +686,5 @@ d) Jefes dependen únicamente de IA para productividad.
 39: C
 40: A
         `.trim()
-    }
+        }
 };

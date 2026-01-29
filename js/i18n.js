@@ -2,7 +2,7 @@
  * Internationalization (i18n) Module
  */
 
-const TRANSLATIONS = {
+export const TRANSLATIONS = {
     es: {
         subtitle: "Respuestas guardadas automáticamente · Temporizador 60:00 · Corrección al final",
         timer_remaining: "Tiempo restante",
@@ -139,22 +139,15 @@ const TRANSLATIONS = {
     }
 };
 
-let currentLang = localStorage.getItem('app_lang') || 'es';
+export let currentLang = localStorage.getItem('app_lang') || 'es';
 
-function setLanguage(lang) {
+export function setLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('app_lang', lang);
     updateUIStrings();
-    // We might need to re-render the exam if it's already rendered
-    // but most strings are dynamic. Some specific labels in renderExam might need help.
-    if (typeof renderExam === 'function' && typeof QUESTIONS !== 'undefined') {
-        renderExam(QUESTIONS, ANSWER_KEY, STATE);
-        renderNavGrid(QUESTIONS, STATE);
-        updateBadges(QUESTIONS, STATE);
-    }
 }
 
-function t(key, data = {}) {
+export function t(key, data = {}) {
     let text = TRANSLATIONS[currentLang][key] || key;
     Object.keys(data).forEach(k => {
         text = text.replace(`{${k}}`, data[k]);
@@ -162,7 +155,7 @@ function t(key, data = {}) {
     return text;
 }
 
-function updateUIStrings() {
+export function updateUIStrings() {
     document.querySelector('.subtitle').textContent = t('subtitle');
     document.querySelector('.timer small').textContent = t('timer_remaining');
     document.getElementById('btnPlay').innerHTML = t('btn_play');

@@ -1,0 +1,20 @@
+{
+    "name": "istqb-examinator",
+    "version": "1.0.0",
+    "description": "Interactive exam simulator for ISTQB GenAI",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "^1.6.1",
+        "jsdom": "^22.0.0",
+        "vite": "^7.3.1",
+        "vitest": "^1.0.0"
+    }
+}

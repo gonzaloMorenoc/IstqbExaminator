@@ -1,61 +1,71 @@
 /**
  * Main application logic for the Exam Application
  */
+import { t, setLanguage, currentLang, updateUIStrings } from './i18n.js';
+import { clamp, formatMMSS, escapeHtml, parseAnswerKey, parseExam } from './utils.js';
+import { EXAMS } from './exams_data.js';
 
 const PASS_PERCENT = 0.65;
-let QUESTIONS = [];
-let ANSWER_KEY = new Map();
-let STATE = {};
+export let QUESTIONS = [];
+export let ANSWER_KEY = new Map();
+export let STATE = {};
 
-let STORAGE_KEY = "";
-let HISTORY_KEY = "";
+export let STORAGE_KEY = "";
+export let HISTORY_KEY = "";
 const THEME_KEY = "exam_theme";
 const DEFAULT_SECONDS = 60 * 60;
-let CURRENT_EXAM_ID = "astqb_genai";
+export let CURRENT_EXAM_ID = "astqb_genai";
 
 // DOM Elements
-const elExam = document.getElementById("exam");
-const elTimeText = document.getElementById("timeText");
-const elBtnPlay = document.getElementById("btnPlay");
-const elBtnPause = document.getElementById("btnPause");
-const elBtnCorrect = document.getElementById("btnCorrect");
-const elBtnReset = document.getElementById("btnReset");
-const elSearch = document.getElementById("search");
-const elLockNote = document.getElementById("lockNote");
-const elBtnTheme = document.getElementById("btnTheme");
-const elResults = document.getElementById("results");
-const elScoreLine = document.getElementById("scoreLine");
-const elKpiOk = document.getElementById("kpiOk");
-const elKpiBad = document.getElementById("kpiBad");
-const elKpiNa = document.getElementById("kpiNa");
-const elResultsNote = document.getElementById("resultsNote");
-const elBadgeCount = document.getElementById("badgeCount");
-const elBadgeAnswered = document.getElementById("badgeAnswered");
-const elBadgePoints = document.getElementById("badgePoints");
-const elBtnSwitchExam = document.getElementById("btnSwitchExam");
-const elBtnGoTop = document.getElementById("btnGoTop");
-const elBtnLang = document.getElementById("btnLang");
-const elBtnStats = document.getElementById("btnStats");
-const elBtnExamView = document.getElementById("btnExamView");
-const elExamView = document.getElementById("examView");
-const elStatsView = document.getElementById("statsView");
-const elAttemptsList = document.getElementById("attemptsList");
-const elFullHistoryList = document.getElementById("fullHistoryList");
-const elBtnExportHistory = document.getElementById("btnExportHistory");
-const elBtnClearHistory = document.getElementById("btnClearHistory");
-const elProgressBar = document.getElementById("progressBar");
-const elNavGrid = document.getElementById("navGrid");
+export let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid;
 
-let timerHandle = null;
-let evolutionChart = null;
+export function initElements() {
+    elExam = document.getElementById("exam");
+    elTimeText = document.getElementById("timeText");
+    elBtnPlay = document.getElementById("btnPlay");
+    elBtnPause = document.getElementById("btnPause");
+    elBtnCorrect = document.getElementById("btnCorrect");
+    elBtnReset = document.getElementById("btnReset");
+    elSearch = document.getElementById("search");
+    elLockNote = document.getElementById("lockNote");
+    elBtnTheme = document.getElementById("btnTheme");
+    elResults = document.getElementById("results");
+    elScoreLine = document.getElementById("scoreLine");
+    elKpiOk = document.getElementById("kpiOk");
+    elKpiBad = document.getElementById("kpiBad");
+    elKpiNa = document.getElementById("kpiNa");
+    elResultsNote = document.getElementById("resultsNote");
+    elBadgeCount = document.getElementById("badgeCount");
+    elBadgeAnswered = document.getElementById("badgeAnswered");
+    elBadgePoints = document.getElementById("badgePoints");
+    elBtnSwitchExam = document.getElementById("btnSwitchExam");
+    elBtnGoTop = document.getElementById("btnGoTop");
+    elBtnLang = document.getElementById("btnLang");
+    elBtnStats = document.getElementById("btnStats");
+    elBtnExamView = document.getElementById("btnExamView");
+    elExamView = document.getElementById("examView");
+    elStatsView = document.getElementById("statsView");
+    elAttemptsList = document.getElementById("attemptsList");
+    elFullHistoryList = document.getElementById("fullHistoryList");
+    elBtnExportHistory = document.getElementById("btnExportHistory");
+    elBtnClearHistory = document.getElementById("btnClearHistory");
+    elProgressBar = document.getElementById("progressBar");
+    elNavGrid = document.getElementById("navGrid");
+}
+
+// Initial selection
+initElements();
+
+export let timerHandle = null;
+export let evolutionChart = null;
 
 // Intersection Observer for highlighting current question in navigation
-let navObserver = null;
+export let navObserver = null;
 
 /**
  * Event Listeners
  */
-function setupEventListeners() {
+export function setupEventListeners() {
     elBtnPlay.addEventListener("click", startTimer);
     elBtnPause.addEventListener("click", pauseTimer);
     elBtnCorrect.addEventListener("click", () => {
@@ -90,6 +100,12 @@ function setupEventListeners() {
     });
     elBtnLang.addEventListener("click", () => {
         setLanguage(currentLang === 'es' ? 'en' : 'es');
+        renderExam(QUESTIONS, ANSWER_KEY, STATE);
+        renderNavGrid(QUESTIONS, STATE);
+        updateBadges(QUESTIONS, STATE);
+        if (!elStatsView.classList.contains('hidden')) {
+            updateDashboard();
+        }
     });
     elBtnStats.addEventListener("click", showStatsView);
     elBtnExamView.addEventListener("click", showExamView);
@@ -121,18 +137,18 @@ function setupEventListeners() {
 /**
  * State Management
  */
-function loadState() {
+export function loadState() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
     } catch { return null; }
 }
 
-function saveState(state) {
+export function saveState(state) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function makeInitialState(questions) {
+export function makeInitialState(questions) {
     return {
         answers: {},
         flagged: {}, // New: Tracking flagged questions
@@ -149,7 +165,7 @@ function makeInitialState(questions) {
 /**
  * Application Core
  */
-function init() {
+export function init() {
     setupEventListeners();
     const savedExamId = localStorage.getItem("current_exam_id") || "astqb_genai";
     loadExam(savedExamId);
@@ -159,7 +175,7 @@ function init() {
     validateParsedData();
 }
 
-function loadExam(examId) {
+export function loadExam(examId) {
     if (!EXAMS[examId]) examId = "astqb_genai";
     CURRENT_EXAM_ID = examId;
     localStorage.setItem("current_exam_id", examId);
@@ -217,7 +233,7 @@ function loadExam(examId) {
 /**
  * UI Rendering
  */
-function renderExam(questions, answerKey, state) {
+export function renderExam(questions, answerKey, state) {
     elExam.innerHTML = "";
     const frag = document.createDocumentFragment();
     for (const q of questions) {
@@ -287,7 +303,7 @@ function renderExam(questions, answerKey, state) {
     updateBadges(questions, state);
 }
 
-function onAnswerChange(q, letter, checked) {
+export function onAnswerChange(q, letter, checked) {
     if (q.multiple) {
         const current = Array.isArray(STATE.answers[q.number]) ? [...STATE.answers[q.number]] : [];
         const idx = current.indexOf(letter);
@@ -309,7 +325,7 @@ function onAnswerChange(q, letter, checked) {
     updateNavGridStatus(q.number, true);
 }
 
-function toggleFlag(qNum) {
+export function toggleFlag(qNum) {
     if (STATE.locked) return;
     if (!STATE.flagged) STATE.flagged = {};
     STATE.flagged[qNum] = !STATE.flagged[qNum];
@@ -324,7 +340,7 @@ function toggleFlag(qNum) {
     updateNavGridStatus(qNum);
 }
 
-function updateProgressBar(questions, state) {
+export function updateProgressBar(questions, state) {
     const answered = questions.reduce((acc, q) => {
         const v = state.answers[q.number];
         if (q.multiple) return acc + ((Array.isArray(v) && v.length) ? 1 : 0);
@@ -335,7 +351,7 @@ function updateProgressBar(questions, state) {
     elProgressBar.style.width = `${pct}%`;
 }
 
-function renderNavGrid(questions, state) {
+export function renderNavGrid(questions, state) {
     elNavGrid.innerHTML = "";
     questions.forEach(q => {
         const item = document.createElement("div");
@@ -368,7 +384,7 @@ function renderNavGrid(questions, state) {
     });
 }
 
-function updateNavGridStatus(qNum, answered) {
+export function updateNavGridStatus(qNum, answered) {
     const item = document.getElementById(`nav-q${qNum}`);
     if (!item) return;
 
@@ -380,13 +396,13 @@ function updateNavGridStatus(qNum, answered) {
     }
 }
 
-function updateNavHighlight(activeQNum) {
+export function updateNavHighlight(activeQNum) {
     elNavGrid.querySelectorAll('.nav-item').forEach(item => {
         item.classList.toggle('current', item.id === `nav-q${activeQNum}`);
     });
 }
 
-function updateBadges(questions, state) {
+export function updateBadges(questions, state) {
     const answered = questions.reduce((acc, q) => {
         const v = state.answers[q.number];
         if (q.multiple) return acc + ((Array.isArray(v) && v.length) ? 1 : 0);
@@ -403,7 +419,7 @@ function updateBadges(questions, state) {
 /**
  * Timer Logic
  */
-function setTimerText() {
+export function setTimerText() {
     elTimeText.textContent = formatMMSS(STATE.remainingSeconds);
     if (STATE.remainingSeconds <= 60 && STATE.remainingSeconds > 0) {
         elTimeText.style.color = "var(--warn)";
@@ -414,7 +430,7 @@ function setTimerText() {
     }
 }
 
-function startTimer() {
+export function startTimer() {
     if (STATE.locked) return;
     if (STATE.timerRunning) return;
 
@@ -429,7 +445,7 @@ function startTimer() {
     timerHandle = setInterval(tickTimer, 250);
 }
 
-function pauseTimer() {
+export function pauseTimer() {
     if (!STATE.timerRunning) return;
     tickTimer();
 
@@ -446,7 +462,7 @@ function pauseTimer() {
     }
 }
 
-function tickTimer() {
+export function tickTimer() {
     if (!STATE.timerRunning || STATE.locked) return;
 
     const now = Date.now();
@@ -483,7 +499,7 @@ function tickTimer() {
     setTimerText();
 }
 
-function applyLockUI(state) {
+export function applyLockUI(state) {
     const inputs = document.querySelectorAll("#exam input");
     inputs.forEach(inp => inp.disabled = state.locked);
 
@@ -503,7 +519,7 @@ function applyLockUI(state) {
 /**
  * Grading and Results
  */
-function gradeExam(questions, answerKey, state) {
+export function gradeExam(questions, answerKey, state) {
     let ok = 0, bad = 0, na = 0;
     let pointsOk = 0;
     const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
@@ -532,7 +548,7 @@ function gradeExam(questions, answerKey, state) {
     return { ok, bad, na, pointsOk, totalPoints };
 }
 
-function applyCorrectionUI(questions, answerKey, state) {
+export function applyCorrectionUI(questions, answerKey, state) {
     for (const q of questions) {
         const correct = answerKey.get(q.number);
         const user = state.answers[q.number];
@@ -579,7 +595,7 @@ function applyCorrectionUI(questions, answerKey, state) {
     }
 }
 
-function showResults() {
+export function showResults() {
     const g = gradeExam(QUESTIONS, ANSWER_KEY, STATE);
     const requiredPoints = Math.ceil(g.totalPoints * PASS_PERCENT);
     const pct = g.totalPoints > 0 ? Math.round((g.pointsOk / g.totalPoints) * 100) : 0;
@@ -608,11 +624,11 @@ function showResults() {
     }
 }
 
-function hideResults() {
+export function hideResults() {
     elResults.style.display = "none";
 }
 
-function resetPerQuestionStatusUI() {
+export function resetPerQuestionStatusUI() {
     for (const q of QUESTIONS) {
         const statusEl = document.getElementById(`status${q.number}`);
         const correctBox = document.getElementById(`correct${q.number}`);
@@ -626,7 +642,7 @@ function resetPerQuestionStatusUI() {
 /**
  * History
  */
-function saveAttemptToHistory(results, percentage, passed) {
+export function saveAttemptToHistory(results, percentage, passed) {
     const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
     const timeUsedSec = DEFAULT_SECONDS - STATE.remainingSeconds;
     const attempt = {
@@ -648,16 +664,16 @@ function saveAttemptToHistory(results, percentage, passed) {
     renderHistory();
 }
 
-function renderHistory() {
+export function renderHistory() {
     let allHistory = [];
     Object.keys(EXAMS).forEach(id => {
         const key = `exam_history_${id}`;
         const local = JSON.parse(localStorage.getItem(key) || "[]");
-        allHistory = allHistory.concat(local);
+        allHistory = allHistory.concat(local.map(h => ({ ...h, isExternal: false })));
     });
 
     if (window.EXTERNAL_HISTORY && Array.isArray(window.EXTERNAL_HISTORY)) {
-        allHistory = allHistory.concat(window.EXTERNAL_HISTORY);
+        allHistory = allHistory.concat(window.EXTERNAL_HISTORY.map(h => ({ ...h, isExternal: true })));
     }
 
     const uniqueHistory = [];
@@ -689,13 +705,13 @@ function renderHistory() {
       </div>
       <div class="attempt-actions">
         <button class="btn btn-sm" onclick="loadExternalAttempt(${h.id})" title="${t('btn_view_attempt')}">👁️</button>
-        <button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="${t('btn_delete_attempt')}">🗑️</button>
+        ${h.isExternal ? '' : `<button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="${t('btn_delete_attempt')}">🗑️</button>`}
       </div>
     </div>
   `).join("");
 }
 
-window.loadExternalAttempt = function (id) {
+export function loadExternalAttempt(id) {
     let allHistory = [];
     Object.keys(EXAMS).forEach(eid => {
         const key = `exam_history_${eid}`;
@@ -720,9 +736,10 @@ window.loadExternalAttempt = function (id) {
         showExamView();
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
-};
+}
+window.loadExternalAttempt = loadExternalAttempt;
 
-window.deleteAttempt = function (id) {
+export function deleteAttempt(id) {
     // Find which exam this attempt belongs to
     let foundExamId = null;
     let history = [];
@@ -747,9 +764,10 @@ window.deleteAttempt = function (id) {
             updateDashboard();
         }
     }
-};
+}
+window.deleteAttempt = deleteAttempt;
 
-function exportCompleteHistory() {
+export function exportCompleteHistory() {
     let allHistory = [];
     Object.keys(EXAMS).forEach(id => {
         const key = `exam_history_${id}`;
@@ -784,7 +802,7 @@ function exportCompleteHistory() {
 /**
  * Search and Themes
  */
-function applySearchFilter(questions) {
+export function applySearchFilter(questions) {
     const term = (elSearch.value || "").trim().toLowerCase();
     for (const q of questions) {
         const sec = document.getElementById(`q${q.number}`);
@@ -798,18 +816,18 @@ function applySearchFilter(questions) {
     }
 }
 
-function applyTheme(theme) {
+export function applyTheme(theme) {
     const tStr = theme === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", tStr);
     localStorage.setItem(THEME_KEY, tStr);
     elBtnTheme.textContent = tStr === "light" ? t('btn_theme_light') : t('btn_theme_dark');
 }
 
-function initTheme() {
+export function initTheme() {
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 }
 
-function showExamSwitcher() {
+export function showExamSwitcher() {
     const choices = Object.keys(EXAMS);
     let promptText = t('btn_switch') + ":\n";
     choices.forEach((id, i) => {
@@ -832,7 +850,7 @@ function showExamSwitcher() {
 /**
  * Stats View and Charts
  */
-function showStatsView() {
+export function showStatsView() {
     elExamView.classList.add('hidden');
     elStatsView.classList.remove('hidden');
     elBtnStats.classList.add('hidden');
@@ -841,7 +859,7 @@ function showStatsView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function showExamView() {
+export function showExamView() {
     elStatsView.classList.add('hidden');
     elExamView.classList.remove('hidden');
     elBtnExamView.classList.add('hidden');
@@ -849,7 +867,7 @@ function showExamView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function updateDashboard() {
+export function updateDashboard() {
     const allHistory = getAllHistory();
 
     // Dashboard Strings
@@ -884,15 +902,16 @@ function updateDashboard() {
     renderFullHistory(allHistory);
 }
 
-function getAllHistory() {
+export function getAllHistory() {
     let allHistory = [];
     Object.keys(EXAMS).forEach(id => {
         const key = `exam_history_${id}`;
         const local = JSON.parse(localStorage.getItem(key) || "[]");
-        allHistory = allHistory.concat(local);
+        // Ensure they don't have isExternal if they are local
+        allHistory = allHistory.concat(local.map(h => ({ ...h, isExternal: false })));
     });
     if (window.EXTERNAL_HISTORY && Array.isArray(window.EXTERNAL_HISTORY)) {
-        allHistory = allHistory.concat(window.EXTERNAL_HISTORY);
+        allHistory = allHistory.concat(window.EXTERNAL_HISTORY.map(h => ({ ...h, isExternal: true })));
     }
     const seenIds = new Set();
     return allHistory.sort((a, b) => b.id - a.id).filter(h => {
@@ -902,7 +921,7 @@ function getAllHistory() {
     });
 }
 
-function renderEvolutionChart(history) {
+export function renderEvolutionChart(history) {
     const ctx = document.getElementById('evolutionChart').getContext('2d');
     const recentHistory = [...history].reverse().slice(-10); // Last 10 attempts
 
@@ -959,7 +978,7 @@ function renderEvolutionChart(history) {
     });
 }
 
-function renderFullHistory(history) {
+export function renderFullHistory(history) {
     elFullHistoryList.innerHTML = history.map(h => `
     <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}; padding: 16px; margin-bottom: 12px; background: rgba(11, 15, 23, 0.15);">
       <div class="attempt-info" style="flex: 1;">
@@ -977,14 +996,14 @@ function renderFullHistory(history) {
         </div>
         <div class="attempt-actions">
           <button class="btn btn-sm" onclick="loadExternalAttempt(${h.id})" title="${t('btn_view_attempt')}">👁️</button>
-          <button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="${t('btn_delete_attempt')}">🗑️</button>
+          ${h.isExternal ? '' : `<button class="btn btn-sm danger" onclick="deleteAttempt(${h.id})" title="${t('btn_delete_attempt')}">🗑️</button>`}
         </div>
       </div>
     </div>
   `).join("");
 }
 
-function validateParsedData() {
+export function validateParsedData() {
     const missingInKey = QUESTIONS.map(q => q.number).filter(n => !ANSWER_KEY.has(n));
     if (missingInKey.length) console.warn("Faltan respuestas correctas para:", missingInKey);
     const maxQ = QUESTIONS.length ? QUESTIONS[QUESTIONS.length - 1].number : 0;
@@ -995,5 +1014,7 @@ function validateParsedData() {
     }
 }
 
-// Start the app
-init();
+// Start the app if not in testing environment
+if (typeof process === 'undefined' || process.env.NODE_ENV !== 'test') {
+    init();
+}
