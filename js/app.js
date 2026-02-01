@@ -15,6 +15,7 @@ let CURRENT_EXAM_ID = "astqb_genai";
 
 // DOM Elements
 let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid, elBtnWeaknessExam, elBtnMode;
+let elBtnMenuToggle, elBtnCloseMenu, elMenuOverlay, elMenuDrawer;
 
 function initElements() {
     elExam = document.getElementById("exam");
@@ -50,6 +51,12 @@ function initElements() {
     elNavGrid = document.getElementById("navGrid");
     elBtnWeaknessExam = document.getElementById("btnWeaknessExam");
     elBtnMode = document.getElementById("btnMode");
+
+    // Menu
+    elBtnMenuToggle = document.getElementById("btnMenuToggle");
+    elBtnCloseMenu = document.getElementById("btnCloseMenu");
+    elMenuOverlay = document.getElementById("menuOverlay");
+    elMenuDrawer = document.getElementById("menuDrawer");
 }
 
 // Initial selection
@@ -68,7 +75,7 @@ let navObserver = null;
 function setupEventListeners() {
     elBtnPlay.addEventListener("click", startTimer);
     elBtnPause.addEventListener("click", pauseTimer);
-    elBtnCorrect.addEventListener("click", () => {
+    elBtnCorrect.addEventListener("click", async () => {
         const unansweredCount = QUESTIONS.length - Object.values(STATE.answers).filter(v =>
             Array.isArray(v) ? v.length > 0 : !!v
         ).length;
@@ -77,7 +84,7 @@ function setupEventListeners() {
             ? t('confirm_grade_unanswered', { n: unansweredCount })
             : t('confirm_grade_all');
 
-        if (confirm(confirmMsg)) {
+        if (await showModal({ title: t('btn_correct'), message: confirmMsg, icon: '✅' })) {
             STATE.locked = true;
             STATE.corrected = true;
             STATE.timerRunning = false;
@@ -87,8 +94,8 @@ function setupEventListeners() {
             showResults();
         }
     });
-    elBtnReset.addEventListener("click", () => {
-        if (confirm(t('confirm_reset'))) {
+    elBtnReset.addEventListener("click", async () => {
+        if (await showModal({ title: t('btn_reset_tooltip'), message: t('confirm_reset'), icon: '♻' })) {
             STATE = makeInitialState(QUESTIONS);
             saveState(STATE);
             loadExam(CURRENT_EXAM_ID);
@@ -120,6 +127,16 @@ function setupEventListeners() {
     elBtnWeaknessExam.addEventListener("click", startWeaknessExam);
     elBtnMode.addEventListener("click", toggleMode);
 
+    // Menu logic
+    elBtnMenuToggle.addEventListener("click", openMenu);
+    elBtnCloseMenu.addEventListener("click", closeMenu);
+    elMenuOverlay.addEventListener("click", closeMenu);
+
+    // Auto-close menu when clicking any menu item
+    document.querySelectorAll(".menu-item").forEach(item => {
+        item.addEventListener("click", closeMenu);
+    });
+
     // Setup intersection observer
     navObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -129,6 +146,22 @@ function setupEventListeners() {
             }
         });
     }, { threshold: 0.5 });
+}
+
+function openMenu() {
+    elMenuOverlay.classList.remove("hidden");
+    setTimeout(() => elMenuOverlay.classList.add("show"), 10);
+    elMenuDrawer.classList.add("open");
+}
+
+function closeMenu() {
+    elMenuOverlay.classList.remove("show");
+    elMenuDrawer.classList.remove("open");
+    setTimeout(() => {
+        if (!elMenuDrawer.classList.contains("open")) {
+            elMenuOverlay.classList.add("hidden");
+        }
+    }, 300);
 }
 
 /**
@@ -161,8 +194,8 @@ function makeInitialState(questions) {
     };
 }
 
-function toggleMode() {
-    if (confirm(t('confirm_change_mode'))) {
+async function toggleMode() {
+    if (await showModal({ title: t('btn_mode_tooltip'), message: t('confirm_change_mode'), icon: '⏱' })) {
         const newMode = STATE.mode === 'study' ? 'exam' : 'study';
         STATE = makeInitialState(QUESTIONS);
         STATE.mode = newMode;
@@ -172,9 +205,21 @@ function toggleMode() {
 }
 
 function updateModeUI() {
+    const targetMode = STATE.mode === 'study' ? 'exam' : 'study';
+    // Update Menu Item (Icon and Label)
+    const elIcon = elBtnMode.querySelector('.icon');
+    const elLabel = document.getElementById('lblMode');
+
+    if (elIcon && elLabel) {
+        elIcon.innerHTML = targetMode === 'study' ? t('btn_mode_study') : t('btn_mode_exam');
+        elLabel.textContent = targetMode === 'study' ? t('mode_study_active') : t('mode_exam_active');
+    }
+
+    // Tooltips
+    const tooltipText = targetMode === 'study' ? t('mode_study_active') : t('mode_exam_active');
+    elBtnMode.title = `${t('btn_mode_tooltip')} → ${tooltipText}`;
+
     if (STATE.mode === 'study') {
-        elBtnMode.textContent = t('btn_mode_exam');
-        elBtnMode.title = t('mode_study_active');
         document.body.classList.add('mode-study');
 
         elTimeText.style.visibility = 'hidden';
@@ -188,8 +233,6 @@ function updateModeUI() {
         QUESTIONS.forEach(q => gradeQuestionImmediate(q, QUESTIONS, ANSWER_KEY, STATE));
 
     } else {
-        elBtnMode.textContent = t('btn_mode_study');
-        elBtnMode.title = t('mode_exam_active');
         document.body.classList.remove('mode-study');
 
         elTimeText.style.visibility = 'visible';
@@ -199,8 +242,6 @@ function updateModeUI() {
         elBtnPause.style.display = '';
         elBtnCorrect.style.display = '';
     }
-    // Update button text just in case language changed
-    elBtnMode.innerHTML = STATE.mode === 'study' ? t('btn_mode_exam') : t('btn_mode_study');
 }
 
 /**
@@ -1429,17 +1470,17 @@ function getWeaknessQuestions(examId) {
     return Array.from(failedSet).sort((a, b) => a - b);
 }
 
-function startWeaknessExam() {
+async function startWeaknessExam() {
     // 1. Get failures
     const failedNums = getWeaknessQuestions(CURRENT_EXAM_ID);
 
     if (failedNums.length === 0) {
-        alert(t('no_weakness'));
+        await showModal({ title: t('btn_weakness_exam'), message: t('no_weakness'), icon: '🎯', confirmOnly: true });
         return;
     }
 
     // 2. Alert user and confirm
-    if (!confirm(t('weakness_start', { n: failedNums.length }))) return;
+    if (!(await showModal({ title: t('btn_weakness_exam'), message: t('weakness_start', { n: failedNums.length }), icon: '🎯' }))) return;
 
     // 3. Prepare Sub-Exam
     const examData = EXAMS[CURRENT_EXAM_ID];
@@ -1471,7 +1512,43 @@ function startWeaknessExam() {
 
     // Ensure we are in Exam View
     showExamView();
-
-    // Special note for persistency
-    // alert("Nota: Estás en modo repaso. Si recargas la página, volverás al examen completo.");
 }
+
+/**
+ * Custom Modal System
+ */
+function showModal({ title, message, icon = '💡', confirmOnly = false }) {
+    return new Promise((resolve) => {
+        const overlay = document.getElementById('modalOverlay');
+        const elTitle = document.getElementById('modalTitle');
+        const elMsg = document.getElementById('modalMessage');
+        const elIcon = document.getElementById('modalIcon');
+        const btnCancel = document.getElementById('modalBtnCancel');
+        const btnConfirm = document.getElementById('modalBtnConfirm');
+
+        elTitle.textContent = title;
+        elMsg.innerHTML = message;
+        elIcon.textContent = icon;
+        btnCancel.style.display = confirmOnly ? 'none' : 'block';
+
+        overlay.classList.remove('hidden');
+
+        const cleanup = (result) => {
+            overlay.classList.add('hidden');
+            btnConfirm.onclick = null;
+            btnCancel.onclick = null;
+            resolve(result);
+        };
+
+        btnConfirm.onclick = () => cleanup(true);
+        btnCancel.onclick = () => cleanup(false);
+        overlay.onclick = (e) => { if (e.target === overlay) cleanup(false); };
+    });
+}
+
+// Global replacements (hooking into app.js logic)
+const originalConfirm = window.confirm;
+const originalAlert = window.alert;
+
+// We need to refactor event listeners in app.js that use confirm/alert
+// Since those are synchronous and custom modals are async

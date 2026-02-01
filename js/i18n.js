@@ -6,16 +6,16 @@ const TRANSLATIONS = {
     es: {
         subtitle: "Respuestas guardadas automáticamente · Temporizador 60:00 · Corrección al final",
         timer_remaining: "Tiempo restante",
-        btn_play: "▶ Play",
-        btn_pause: "⏸ Pausa",
+        btn_play: "▶",
+        btn_pause: "⏸",
         btn_correct: "✅ Corregir",
-        btn_reset: "♻ Reiniciar",
-        btn_switch: "📁 Cambiar Examen",
-        btn_stats: "📊 Estadísticas",
-        btn_exam_view: "📝 Volver al Examen",
-        btn_theme_dark: "🌙 Modo noche",
-        btn_theme_light: "☀️ Modo claro",
-        btn_lang: "🌐 Idioma",
+        btn_reset: "♻",
+        btn_switch: "📁",
+        btn_stats: "📊",
+        btn_exam_view: "📝",
+        btn_theme_dark: "🌙",
+        btn_theme_light: "☀️",
+        btn_lang: "🌐",
         search_placeholder: "Buscar en preguntas y opciones...",
         badge_questions: "Preguntas",
         badge_answered: "Respondidas",
@@ -69,28 +69,45 @@ const TRANSLATIONS = {
         stats_view_title: "Panel de Rendimiento",
         btn_delete_all: "🗑️ Borrar Todo",
         confirm_delete_all: "¿Estás seguro de que quieres borrar TODO el historial? Esta acción no se puede deshacer.",
-        no_weakness: "¡Excelente! No tienes fallos registrados en este examen. Intenta completar uno primero.",
-        weakness_start: "Modo Repaso iniciado con las {n} preguntas que has fallado anteriormente.",
         weakness_title: "{name} (Repaso de Fallos)",
-        btn_mode_study: "📖 Modo Estudio",
-        btn_mode_exam: "⏱ Modo Examen",
+        btn_mode_study: "📖",
+        btn_mode_exam: "⏱",
+        btn_mode_tooltip: "Cambiar modo (Estudio/Examen)",
         mode_study_active: "Modo Estudio",
         mode_exam_active: "Modo Examen",
-        confirm_change_mode: "¿Cambiar de modo? Se reiniciará el examen actual."
+        confirm_change_mode: "¿Cambiar de modo? Se reiniciará el examen actual.",
+
+        // Tooltips for icons
+        tooltip_play: "Reanudar",
+        tooltip_pause: "Pausar",
+        tooltip_correct: "Corregir respuestas",
+        tooltip_reset: "Reiniciar examen",
+        tooltip_switch: "Cambiar Examen",
+        tooltip_stats: "Ver Estadísticas",
+        tooltip_exam_view: "Volver al Examen",
+        tooltip_theme: "Cambiar Tema",
+        tooltip_lang: "Cambiar Idioma",
+        menu_title: "Opciones",
+        lbl_mode: "Cambiar modo",
+        lbl_stats: "Estadísticas",
+        lbl_reset: "Reiniciar examen",
+        lbl_switch: "Cambiar examen",
+        lbl_theme: "Cambiar tema",
+        lbl_lang: "Idioma: Castellano",
     },
     en: {
         subtitle: "Answers saved automatically · Timer 60:00 · Final correction",
         timer_remaining: "Time remaining",
-        btn_play: "▶ Play",
-        btn_pause: "⏸ Pause",
+        btn_play: "▶",
+        btn_pause: "⏸",
         btn_correct: "✅ Grade",
-        btn_reset: "♻ Reset",
-        btn_switch: "📁 Switch Exam",
-        btn_stats: "📊 Stats",
-        btn_exam_view: "📝 Back to Exam",
-        btn_theme_dark: "🌙 Dark Mode",
-        btn_theme_light: "☀️ Light Mode",
-        btn_lang: "🌐 Language",
+        btn_reset: "♻",
+        btn_switch: "📁",
+        btn_stats: "📊",
+        btn_exam_view: "📝",
+        btn_theme_dark: "🌙",
+        btn_theme_light: "☀️",
+        btn_lang: "🌐",
         search_placeholder: "Search questions and options...",
         badge_questions: "Questions",
         badge_answered: "Answered",
@@ -147,11 +164,30 @@ const TRANSLATIONS = {
         no_weakness: "Excellent! You have no recorded failures for this exam. Try completing one first.",
         weakness_start: "Review Mode started with the {n} questions you previously failed.",
         weakness_title: "{name} (Weakness Attack Review)",
-        btn_mode_study: "📖 Study Mode",
-        btn_mode_exam: "⏱ Exam Mode",
+        btn_mode_study: "📖",
+        btn_mode_exam: "⏱",
+        btn_mode_tooltip: "Switch Mode (Study/Exam)",
         mode_study_active: "Study Mode",
         mode_exam_active: "Exam Mode",
-        confirm_change_mode: "Switch mode? This will reset the current exam."
+        confirm_change_mode: "Switch mode? This will reset the current exam.",
+
+        // Tooltips
+        tooltip_play: "Resume",
+        tooltip_pause: "Pause",
+        tooltip_correct: "Grade Answers",
+        tooltip_reset: "Reset Exam",
+        tooltip_switch: "Switch Exam",
+        tooltip_stats: "View Stats",
+        tooltip_exam_view: "Back to Exam",
+        tooltip_theme: "Toggle Theme",
+        tooltip_lang: "Change Language",
+        menu_title: "Options",
+        lbl_mode: "Switch mode",
+        lbl_stats: "Statistics",
+        lbl_reset: "Reset exam",
+        lbl_switch: "Switch exam",
+        lbl_theme: "Switch theme",
+        lbl_lang: "Language: English",
     }
 };
 
@@ -166,6 +202,7 @@ function setLanguage(lang) {
         renderExam(QUESTIONS, ANSWER_KEY, STATE);
         renderNavGrid(QUESTIONS, STATE);
         updateBadges(QUESTIONS, STATE);
+        if (typeof updateModeUI === 'function') updateModeUI();
         if (typeof elStatsView !== 'undefined' && !elStatsView.classList.contains('hidden')) {
             updateDashboard();
         }
@@ -184,14 +221,31 @@ function updateUIStrings() {
     document.querySelector('.subtitle').textContent = t('subtitle');
     document.querySelector('.timer small').textContent = t('timer_remaining');
     document.getElementById('btnPlay').innerHTML = t('btn_play');
+    document.getElementById('btnPlay').title = t('tooltip_play');
+
     document.getElementById('btnPause').innerHTML = t('btn_pause');
+    document.getElementById('btnPause').title = t('tooltip_pause');
+
     document.getElementById('btnCorrect').innerHTML = t('btn_correct');
+    document.getElementById('btnCorrect').title = t('tooltip_correct');
+
     document.getElementById('btnReset').innerHTML = t('btn_reset');
+    document.getElementById('btnReset').title = t('tooltip_reset');
+
     document.getElementById('btnSwitchExam').innerHTML = t('btn_switch');
+    document.getElementById('btnSwitchExam').title = t('tooltip_switch');
+
     document.getElementById('btnStats').innerHTML = t('btn_stats');
+    document.getElementById('btnStats').title = t('tooltip_stats');
+
     document.getElementById('btnExamView').innerHTML = t('btn_exam_view');
+    document.getElementById('btnExamView').title = t('tooltip_exam_view');
+
     document.getElementById('btnTheme').innerHTML = document.documentElement.getAttribute('data-theme') === 'light' ? t('btn_theme_light') : t('btn_theme_dark');
+    document.getElementById('btnTheme').title = t('tooltip_theme');
+
     document.getElementById('btnLang').innerHTML = t('btn_lang');
+    document.getElementById('btnLang').title = t('tooltip_lang');
     document.getElementById('search').placeholder = t('search_placeholder');
     document.querySelector('#results h2').textContent = t('results_title');
     document.querySelector('#results .kpi:nth-child(1) .label').textContent = t('kpi_hits');
@@ -207,6 +261,16 @@ function updateUIStrings() {
     document.querySelector('aside .history-card .note').textContent = t('nav_tip');
     document.querySelector('#historyCard h2').textContent = t('history_title');
     document.getElementById('btnExportHistory').innerHTML = t('btn_export');
+
+    // Menu Drawer
+    document.getElementById('menuTitle').textContent = t('menu_title');
+    document.getElementById('lblMode').textContent = t('lbl_mode');
+    document.getElementById('lblStats').textContent = t('lbl_stats');
+    document.getElementById('lblReset').textContent = t('lbl_reset');
+    document.getElementById('lblSwitch').textContent = t('lbl_switch');
+    document.getElementById('lblTheme').textContent = t('lbl_theme');
+    document.getElementById('lblLang').textContent = t('lbl_lang');
+    document.getElementById('lblExamView').textContent = t('btn_exam_view');
 }
 
 // Initial update
