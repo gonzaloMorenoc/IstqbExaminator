@@ -33,6 +33,7 @@
         <div class="toolbar-section start">
           <div class="pill timer-pill" aria-live="polite">
             <div class="timer" id="timer">
+              <small>Tiempo restante</small>
               <span id="timeText">60:00</span>
             </div>
           </div>
@@ -237,6 +238,19 @@
   </footer>
   </div>
 
+  <!-- Initialization Screen -->
+  <div id="initScreen" class="init-overlay">
+    <div class="init-card">
+      <header class="init-header">
+        <h1 id="initTitle">¿Qué quieres estudiar hoy?</h1>
+        <p id="initSubtitle">Selecciona tu certificación para comenzar</p>
+      </header>
+      <div id="certificationList" class="cert-grid">
+        <!-- populated via JS -->
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Modals -->
   <div id="modalOverlay" class="modal-overlay hidden">
     <div class="modal-card">
@@ -260,7 +274,7 @@
 
   <!-- PWA Registration -->
   <script>
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./service-worker.js')
           .then(reg => console.log('SW registered'))

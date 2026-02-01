@@ -11,11 +11,13 @@ let STORAGE_KEY = "";
 let HISTORY_KEY = "";
 const THEME_KEY = "exam_theme";
 const DEFAULT_SECONDS = 60 * 60;
-let CURRENT_EXAM_ID = "astqb_genai";
+let CURRENT_CERT_ID = null;
+let CURRENT_EXAM_ID = null;
 
 // DOM Elements
 let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid, elBtnWeaknessExam, elBtnMode;
 let elBtnMenuToggle, elBtnCloseMenu, elMenuOverlay, elMenuDrawer;
+let elInitScreen, elInitTitle, elInitSubtitle, elCertificationList;
 
 function initElements() {
     elExam = document.getElementById("exam");
@@ -57,6 +59,12 @@ function initElements() {
     elBtnCloseMenu = document.getElementById("btnCloseMenu");
     elMenuOverlay = document.getElementById("menuOverlay");
     elMenuDrawer = document.getElementById("menuDrawer");
+
+    // Init Screen
+    elInitScreen = document.getElementById("initScreen");
+    elInitTitle = document.getElementById("initTitle");
+    elInitSubtitle = document.getElementById("initSubtitle");
+    elCertificationList = document.getElementById("certificationList");
 }
 
 // Initial selection
@@ -98,7 +106,7 @@ function setupEventListeners() {
         if (await showModal({ title: t('btn_reset_tooltip'), message: t('confirm_reset'), icon: '♻' })) {
             STATE = makeInitialState(QUESTIONS);
             saveState(STATE);
-            loadExam(CURRENT_EXAM_ID);
+            loadExam(CURRENT_CERT_ID, CURRENT_EXAM_ID);
         }
     });
     elBtnTheme.addEventListener("click", () => {
@@ -112,7 +120,7 @@ function setupEventListeners() {
     elBtnExamView.addEventListener("click", showExamView);
     elBtnClearHistory.addEventListener("click", () => {
         if (confirm(t('confirm_delete_all'))) {
-            Object.keys(EXAMS).forEach(id => {
+            Object.keys(CERTIFICATIONS).forEach(id => {
                 localStorage.removeItem(`exam_history_${id}`);
             });
             renderHistory();
@@ -222,12 +230,14 @@ function updateModeUI() {
     if (STATE.mode === 'study') {
         document.body.classList.add('mode-study');
 
-        elTimeText.style.visibility = 'hidden';
-        document.querySelector('.timer small').style.visibility = 'hidden';
+        if (elTimeText) elTimeText.style.visibility = 'hidden';
+        const elSmall = document.querySelector('.timer small');
+        if (elSmall) elSmall.style.visibility = 'hidden';
 
-        elBtnPlay.style.display = 'none';
-        elBtnPause.style.display = 'none';
-        elBtnCorrect.style.display = 'none';
+        if (elBtnPlay) elBtnPlay.style.display = 'none';
+        if (elBtnPause) elBtnPause.style.display = 'none';
+        // In study mode, keep Correct button visible to allow finishing/saving session
+        if (elBtnCorrect) elBtnCorrect.style.display = '';
 
         // In study mode, ensure explanations are visible if answered
         QUESTIONS.forEach(q => gradeQuestionImmediate(q, QUESTIONS, ANSWER_KEY, STATE));
@@ -235,12 +245,13 @@ function updateModeUI() {
     } else {
         document.body.classList.remove('mode-study');
 
-        elTimeText.style.visibility = 'visible';
-        document.querySelector('.timer small').style.visibility = 'visible';
+        if (elTimeText) elTimeText.style.visibility = 'visible';
+        const elSmall = document.querySelector('.timer small');
+        if (elSmall) elSmall.style.visibility = 'visible';
 
-        elBtnPlay.style.display = '';
-        elBtnPause.style.display = '';
-        elBtnCorrect.style.display = '';
+        if (elBtnPlay) elBtnPlay.style.display = '';
+        if (elBtnPause) elBtnPause.style.display = '';
+        if (elBtnCorrect) elBtnCorrect.style.display = '';
     }
 }
 
@@ -248,22 +259,182 @@ function updateModeUI() {
  * Application Core
  */
 function init() {
+    migrateLegacyHistory();
     setupEventListeners();
-    const savedExamId = localStorage.getItem("current_exam_id") || "astqb_genai";
-    loadExam(savedExamId);
+    const savedCertId = localStorage.getItem("current_cert_id");
+    const savedExamId = localStorage.getItem("current_exam_id");
+
+    if (savedCertId && CERTIFICATIONS[savedCertId] && savedExamId && EXAMS[savedExamId]) {
+        loadExam(savedCertId, savedExamId);
+        elInitScreen.classList.add("hidden");
+    } else {
+        showCertificationSelector();
+    }
+
     initTheme();
-    updateUIStrings(); // From i18n.js // End of app.js - v2.1 with bilingual support
+    updateUIStrings();
     renderHistory();
     validateParsedData();
 }
 
-function loadExam(examId) {
-    if (!EXAMS[examId]) examId = "astqb_genai";
+function migrateLegacyHistory() {
+    console.log("Checking for legacy history...");
+    // Migrate old exam-based history to certification-based history
+    Object.keys(EXAMS).forEach(examId => {
+        const legacyKey = `exam_history_${examId}`;
+        const legacyData = localStorage.getItem(legacyKey);
+        if (legacyData) {
+            try {
+                const history = JSON.parse(legacyData);
+                if (!Array.isArray(history) || history.length === 0) {
+                    localStorage.removeItem(legacyKey);
+                    return;
+                }
+                const certId = EXAMS[examId].certId;
+                if (certId) {
+                    const certKey = `exam_history_${certId}`;
+                    const currentCertHistory = JSON.parse(localStorage.getItem(certKey) || "[]");
+
+                    // Ensure items have the correct meta
+                    const processedLegacy = history.map(h => ({ ...h, examId: h.examId || examId, certId: certId }));
+
+                    // Merge and filter duplicates by ID
+                    const merged = [...processedLegacy, ...currentCertHistory];
+                    const seen = new Set();
+                    const unique = merged.filter(h => {
+                        if (seen.has(h.id)) return false;
+                        seen.add(h.id);
+                        return true;
+                    });
+
+                    localStorage.setItem(certKey, JSON.stringify(unique));
+                    localStorage.removeItem(legacyKey);
+                    console.log(`✅ Migrated ${processedLegacy.length} attempts from ${examId} to certification ${certId}`);
+                }
+            } catch (e) {
+                console.error("❌ Migration failed for", examId, e);
+            }
+        }
+    });
+}
+
+function showCertificationSelector() {
+    elInitScreen.classList.remove("hidden");
+    elInitTitle.textContent = t('init_title');
+    elInitSubtitle.textContent = t('init_subtitle');
+
+    const fullHistory = getAllHistory();
+
+    elCertificationList.innerHTML = "";
+    Object.keys(CERTIFICATIONS).forEach(id => {
+        const cert = CERTIFICATIONS[id];
+        const card = document.createElement("div");
+        card.className = "cert-card";
+
+        // Get attempt count for this certification including external history
+        const certAttempts = fullHistory.filter(h => h.certId === id).length;
+        const attemptLabel = certAttempts > 0
+            ? t('stats_attempts', { n: certAttempts })
+            : t('no_stats_attempts');
+
+        card.innerHTML = `
+            <div class="cert-icon">${cert.icon || '📝'}</div>
+            <div class="cert-name">${cert.name}</div>
+            <div class="cert-desc">${cert.desc || ''}</div>
+            <div class="cert-stats">${attemptLabel}</div>
+        `;
+
+        card.onclick = () => {
+            if (cert.exams && cert.exams.length > 1) {
+                showExamSelector(id);
+            } else if (cert.exams && cert.exams.length === 1) {
+                selectExam(id, cert.exams[0]);
+            } else {
+                alert("No exams available for this certification yet.");
+            }
+        };
+        elCertificationList.appendChild(card);
+    });
+}
+
+function showExamSelector(certId) {
+    const cert = CERTIFICATIONS[certId];
+    elInitTitle.textContent = cert.name;
+    elInitSubtitle.textContent = t('select_exam');
+
+    const fullHistory = getAllHistory();
+
+    elCertificationList.innerHTML = "";
+
+    // Back button
+    const backBtn = document.createElement("button");
+    backBtn.className = "btn-back";
+    backBtn.innerHTML = "← " + t('btn_back');
+    backBtn.onclick = showCertificationSelector;
+    elCertificationList.appendChild(backBtn);
+
+    cert.exams.forEach(examId => {
+        const exam = EXAMS[examId];
+        if (!exam) return;
+
+        const card = document.createElement("div");
+        card.className = "cert-card exam-subcard";
+
+        // Get attempt count for this specific exam
+        const examAttempts = fullHistory.filter(h => h.examId === examId).length;
+        const attemptLabel = examAttempts > 0
+            ? t('stats_attempts', { n: examAttempts })
+            : t('no_stats_attempts');
+
+        card.innerHTML = `
+            <div class="cert-icon small">📄</div>
+            <div class="cert-name">${exam.name}</div>
+            <div class="cert-desc">${exam.desc || ''}</div>
+            <div class="cert-stats">${attemptLabel}</div>
+        `;
+
+        card.onclick = () => {
+            selectExam(certId, examId);
+        };
+        elCertificationList.appendChild(card);
+    });
+}
+
+function selectExam(certId, examId) {
+    // Animation
+    const cards = elCertificationList.querySelectorAll('.cert-card');
+    cards.forEach(c => {
+        if (c.querySelector('.cert-name').textContent === EXAMS[examId].name) {
+            c.style.transform = "scale(0.95)";
+            c.style.opacity = "0.7";
+        }
+    });
+
+    setTimeout(() => {
+        elInitScreen.classList.add("hidden");
+        loadExam(certId, examId);
+    }, 300);
+}
+
+function showExamSwitcher() {
+    showCertificationSelector();
+    closeMenu();
+}
+
+function loadExam(certId, examId) {
+    if (!CERTIFICATIONS[certId] || !EXAMS[examId]) {
+        showCertificationSelector();
+        return;
+    }
+
+    CURRENT_CERT_ID = certId;
     CURRENT_EXAM_ID = examId;
+
+    localStorage.setItem("current_cert_id", certId);
     localStorage.setItem("current_exam_id", examId);
 
     STORAGE_KEY = `exam_state_${examId}`;
-    HISTORY_KEY = `exam_history_${examId}`;
+    HISTORY_KEY = `exam_history_${certId}`;
 
     const examData = EXAMS[examId];
     QUESTIONS = parseExam(examData.text);
@@ -931,6 +1102,7 @@ function saveAttemptToHistory(results, percentage, passed) {
     const attempt = {
         id: Date.now(),
         examId: CURRENT_EXAM_ID,
+        certId: CURRENT_CERT_ID,
         examName: EXAMS[CURRENT_EXAM_ID].name,
         date: new Date().toLocaleString("es-ES"),
         score: results.pointsOk,
@@ -948,25 +1120,11 @@ function saveAttemptToHistory(results, percentage, passed) {
 }
 
 function renderHistory() {
-    let allHistory = [];
-    Object.keys(EXAMS).forEach(id => {
-        const key = `exam_history_${id}`;
-        const local = JSON.parse(localStorage.getItem(key) || "[]");
-        allHistory = allHistory.concat(local.map(h => ({ ...h, isExternal: false })));
-    });
+    if (!CURRENT_CERT_ID) return;
 
-    if (window.EXTERNAL_HISTORY && Array.isArray(window.EXTERNAL_HISTORY)) {
-        allHistory = allHistory.concat(window.EXTERNAL_HISTORY.map(h => ({ ...h, isExternal: true })));
-    }
-
-    const uniqueHistory = [];
-    const seenIds = new Set();
-    allHistory.sort((a, b) => b.id - a.id).forEach(h => {
-        if (!seenIds.has(h.id)) {
-            seenIds.add(h.id);
-            uniqueHistory.push(h);
-        }
-    });
+    let allHistory = getAllHistory();
+    // Filter to current certification
+    const uniqueHistory = allHistory.filter(h => h.certId === CURRENT_CERT_ID);
 
     if (!elAttemptsList) return;
 
@@ -976,10 +1134,10 @@ function renderHistory() {
     }
 
     elAttemptsList.innerHTML = uniqueHistory.map(h => `
-    <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}">
+    <div class="attempt-item" style="border-left: 4px solid ${h.examId.includes('istqb') ? '#10b981' : '#3b82f6'}">
       <div class="attempt-info">
         <span class="attempt-date">
-          <strong>${h.examName || (h.examId === 'astqb_genai' ? 'ASTQB' : 'ISTQB')}</strong><br>
+          <strong>${h.examName || h.examId}</strong><br>
           ${h.date} | ⏱️ ${h.timeUsed || '??'}
         </span>
         <span class="attempt-score ${h.passed ? 'ok-text' : 'bad-text'}">
@@ -1006,7 +1164,12 @@ function loadExternalAttempt(id) {
     if (!attempt) return;
 
     if (confirm(t('confirm_load_attempt', { name: attempt.examName || attempt.examId }))) {
-        if (attempt.examId && attempt.examId !== CURRENT_EXAM_ID) loadExam(attempt.examId);
+        if (attempt.examId && attempt.examId !== CURRENT_EXAM_ID) {
+            const cId = attempt.certId || (EXAMS[attempt.examId] ? EXAMS[attempt.examId].certId : null);
+            if (cId) {
+                loadExam(cId, attempt.examId);
+            }
+        }
         STATE.answers = JSON.parse(JSON.stringify(attempt.answers));
         STATE.corrected = true;
         STATE.locked = true;
@@ -1023,25 +1186,25 @@ function loadExternalAttempt(id) {
 window.loadExternalAttempt = loadExternalAttempt;
 
 function deleteAttempt(id) {
-    // Find which exam this attempt belongs to
-    let foundExamId = null;
+    // Find which certification this attempt belongs to
+    let foundCertId = null;
     let history = [];
 
-    for (const eid of Object.keys(EXAMS)) {
-        const key = `exam_history_${eid}`;
+    for (const cid of Object.keys(CERTIFICATIONS)) {
+        const key = `exam_history_${cid}`;
         const localHistory = JSON.parse(localStorage.getItem(key) || "[]");
         if (localHistory.some(h => h.id === id)) {
-            foundExamId = eid;
+            foundCertId = cid;
             history = localHistory;
             break;
         }
     }
 
-    if (!foundExamId) return;
+    if (!foundCertId) return;
 
     if (confirm(t('confirm_delete_attempt'))) {
         const newHistory = history.filter(h => h.id !== id);
-        localStorage.setItem(`exam_history_${foundExamId}`, JSON.stringify(newHistory));
+        localStorage.setItem(`exam_history_${foundCertId}`, JSON.stringify(newHistory));
         renderHistory();
         if (!elStatsView.classList.contains('hidden')) {
             updateDashboard();
@@ -1052,7 +1215,7 @@ window.deleteAttempt = deleteAttempt;
 
 function exportCompleteHistory() {
     let allHistory = [];
-    Object.keys(EXAMS).forEach(id => {
+    Object.keys(CERTIFICATIONS).forEach(id => {
         const key = `exam_history_${id}`;
         allHistory = allHistory.concat(JSON.parse(localStorage.getItem(key) || "[]"));
     });
@@ -1110,26 +1273,6 @@ function initTheme() {
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 }
 
-function showExamSwitcher() {
-    const choices = Object.keys(EXAMS);
-    let promptText = t('btn_switch') + ":\n";
-    choices.forEach((id, i) => {
-        promptText += `${i + 1}. ${EXAMS[id].name}${id === CURRENT_EXAM_ID ? " [ACTUAL]" : ""}\n`;
-    });
-
-    const choice = prompt(promptText + "\n" + t('prompt_exam_number'));
-    if (choice && choices[choice - 1]) {
-        const newId = choices[choice - 1];
-        if (newId !== CURRENT_EXAM_ID) {
-            if (confirm(t('confirm_switch', { name: EXAMS[newId].name }))) {
-                if (timerHandle) pauseTimer();
-                loadExam(newId);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-        }
-    }
-}
-
 /**
  * Stats View and Charts
  */
@@ -1151,10 +1294,14 @@ function showExamView() {
 }
 
 function updateDashboard() {
-    const allHistory = getAllHistory();
+    let allHistory = getAllHistory();
+    // Filter by current certification
+    allHistory = allHistory.filter(h => h.certId === CURRENT_CERT_ID);
+
+    const certName = CERTIFICATIONS[CURRENT_CERT_ID] ? CERTIFICATIONS[CURRENT_CERT_ID].name : '';
 
     // Dashboard Strings
-    document.getElementById('statsViewTitle').textContent = t('stats_view_title');
+    document.getElementById('statsViewTitle').textContent = `${t('stats_view_title')} - ${certName}`;
     document.getElementById('lblAvgScore').textContent = t('stats_avg_score');
     document.getElementById('lblPassRate').textContent = t('stats_pass_rate');
     document.getElementById('lblTotalExams').textContent = t('stats_total_exams');
@@ -1189,19 +1336,31 @@ function updateDashboard() {
 
 function getAllHistory() {
     let allHistory = [];
-    Object.keys(EXAMS).forEach(id => {
+    Object.keys(CERTIFICATIONS).forEach(id => {
         const key = `exam_history_${id}`;
-        const local = JSON.parse(localStorage.getItem(key) || "[]");
-        // Ensure they don't have isExternal if they are local
-        allHistory = allHistory.concat(local.map(h => ({ ...h, isExternal: false })));
+        try {
+            const local = JSON.parse(localStorage.getItem(key) || "[]");
+            allHistory = allHistory.concat(local.map(h => ({ ...h, certId: id, isExternal: false })));
+        } catch (e) { console.error("Error parsing history for", id, e); }
     });
+
+    // Add external history and ensure they have a certId for filtering
     if (window.EXTERNAL_HISTORY && Array.isArray(window.EXTERNAL_HISTORY)) {
-        allHistory = allHistory.concat(window.EXTERNAL_HISTORY.map(h => ({ ...h, isExternal: true })));
+        allHistory = allHistory.concat(window.EXTERNAL_HISTORY.map(h => {
+            let cId = h.certId;
+            if (!cId && h.examId && EXAMS[h.examId]) {
+                cId = EXAMS[h.examId].certId;
+            }
+            return { ...h, certId: cId, isExternal: true };
+        }));
     }
+
     const seenIds = new Set();
     return allHistory.sort((a, b) => b.id - a.id).filter(h => {
-        if (seenIds.has(h.id)) return false;
-        seenIds.add(h.id);
+        if (!h.certId) return false; // Filter out items that couldn't be mapped
+        const uniqueKey = `${h.certId}_${h.id}`;
+        if (seenIds.has(uniqueKey)) return false;
+        seenIds.add(uniqueKey);
         return true;
     });
 }
@@ -1393,7 +1552,7 @@ function renderTopicChart(history) {
 
 function renderFullHistory(history) {
     elFullHistoryList.innerHTML = history.map(h => `
-    <div class="attempt-item" style="border-left: 4px solid ${h.examId === 'astqb_genai' ? '#60a5fa' : '#a7f3d0'}; padding: 16px; margin-bottom: 12px; background: rgba(11, 15, 23, 0.15);">
+    <div class="attempt-item" style="border-left: 4px solid ${h.examId.includes('istqb') ? '#10b981' : '#3b82f6'}; padding: 16px; margin-bottom: 12px; background: rgba(11, 15, 23, 0.15);">
       <div class="attempt-info" style="flex: 1;">
         <span class="attempt-date">
           <strong style="font-size: 1.1rem; color: var(--text);">${h.examName || h.examId}</strong><br>
@@ -1434,7 +1593,10 @@ init();
  * Weakness Attack / Smart Review Features
  */
 function getWeaknessQuestions(examId) {
-    const history = getAllHistory().filter(h => h.examId === examId);
+    const certId = EXAMS[examId] ? EXAMS[examId].certId : null;
+    if (!certId) return [];
+
+    const history = getAllHistory().filter(h => h.certId === certId);
     if (history.length === 0) return [];
 
     const examData = EXAMS[examId];
