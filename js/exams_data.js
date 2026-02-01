@@ -3,9 +3,9 @@
  */
 
 const EXAMS = {
-        "astqb_genai": {
-                name: "Examen ASTQB CT-GenAI",
-                text: `
+	"astqb_genai": {
+		name: "Examen ASTQB CT-GenAI",
+		text: `
 1. (1 pto) ¿Cuál de las siguientes opciones utiliza técnicas de aprendizaje profundo para crear contenido nuevo?
 a. IA Simbólica
 b. Aprendizaje automático clásico
@@ -251,7 +251,7 @@ b. Los testers senior
 c. El gerente de pruebas (Test Manager)
 d. El maestro de IA (AI master)
         `.trim(),
-                answers: `
+		answers: `
 1: D
 2: B
 3: B
@@ -293,10 +293,10 @@ d. El maestro de IA (AI master)
 39: A
 40: C
         `.trim()
-        },
-        "istqb_genai": {
-                name: "Examen ISTQB CT-GenAI",
-                text: `
+	},
+	"istqb_genai": {
+		name: "Examen ISTQB CT-GenAI",
+		text: `
 Pregunta: 01
 Puntos: 01
 Identificar la asociación entre cada tipo de tecnología de IA (1-4) con su descripción CORRECTA (A-D):
@@ -371,11 +371,15 @@ d) Los chatbot con IA ofrecen interfaces de conversación para tareas de prueba 
 
 Pregunta: 08
 Puntos: 01
-Un probador está examinando una instrucción estructurada que se utiliza para obtener asistencia de un MLG para el análisis de una prueba de rendimiento. Uno de los componentes de esta instrucción dice: “Informes de prueba de herramientas de prueba de rendimiento, registros de monitorización del sistema durante los periodos de máximo uso y comparativas de rendimiento de aplicaciones de entregas anteriores”. ¿En qué componente de la estructura de seis partes de la instrucción es MÁS PROBABLE que aparezca esta descripción?
-a) Contexto.
-b) Datos de entrada.
-c) Restricciones.
-d) Formato de salida.
+Un tester está examinando un prompt estructurado utilizado para obtener asistencia de un LLM en el análisis de pruebas de rendimiento.
+Uno de los componentes de este prompt dice:
+“Informes de pruebas procedentes de herramientas de pruebas de rendimiento, registros de monitorización del sistema durante períodos de uso pico y benchmarks de rendimiento de la aplicación de versiones anteriores”.
+¿En qué componente de la estructura de prompt de seis partes es MÁS PROBABLE que aparezca esta descripción?
+
+a) Contexto
+b) Datos de entrada
+c) Restricciones
+d) Formato de salida
 
 Pregunta: 09
 Puntos: 01
@@ -416,31 +420,68 @@ d) v y iv
 
 Pregunta: 13
 Puntos: 01
-Considere la historia de usuario: “Como usuario, quiero restablecer mi contraseña...”. Criterio de aceptación: “Recibe un correo electrónico...”. ¿Cuál de las siguientes instrucciones es la MÁS adecuada para esta tarea?
-a) Instrucción A (Analista de prueba, contexto restablecimiento, ejemplos guía, entrada historia y criterio, salida casos con resultado esperado).
-b) Instrucción B (Analista especializado en Gherkin, contexto restablecimiento, ejemplos guía, entrada historia y criterio, restricciones sintaxis Given-When-Then, salida formato Gherkin).
-c) Instrucción C (Analista de prueba, contexto restablecimiento, entrada historia y criterio, restricciones sintaxis Given-When-Then, salida formato Gherkin).
-d) Instrucción D (Analista de prueba, contexto restablecimiento, instrucción generar al menos dos casos, entrada historia y criterio, restricciones sintaxis Given-When-Then, salida formato Gherkin).
+Considere la posibilidad de aplicar la técnica de formulación de instrucciones estructuradas con pocos ejemplos para generar casos de prueba al estilo Gherkin (es decir, basados en escenarios) para la siguiente historia de usuario y criterio de aceptación:
+	•	Historia de usuario:
+“Como usuario, quiero restablecer mi contraseña para poder volver a acceder a mi cuenta si la olvido”.
+	•	Criterio de aceptación:
+“Cuando un usuario envía una dirección de correo electrónico registrada, recibe un correo electrónico para restablecer la contraseña”.
+
+Puede apoyarse en ejemplos predefinidos que incluyen historias de usuario, criterios de aceptación y casos de prueba al estilo Gherkin.
+Su tarea consiste en crear una instrucción que guíe al MLG en la generación de casos de prueba precisos que se ajusten al criterio de aceptación de la historia de usuario anterior.
+
+¿Cuál de las siguientes instrucciones es la MÁS adecuada para esta tarea?
+
+⸻
+
+a) • Instrucción: A • Rol: Actuar como analista de prueba. • Contexto: Usted está probando una funcionalidad de restablecimiento de contraseña. • Instrucción: Generar casos de prueba al estilo Gherkin para la historia de usuario y el criterio de aceptación. Utilizar los siguientes ejemplos predefinidos como guía: << ejemplos predefinidos >>. • Datos de entrada: <<< historia de usuario >>> y <<< criterio de aceptación >>>. • Restricciones: Basarse en la buena práctica para crear casos de prueba. • Formato de salida: Generar casos de prueba con el resultado esperado.
+
+b) • Instrucción: B • Rol: Actuar como analista de prueba especializado en casos de prueba en formato Gherkin. • Contexto: Usted está probando una funcionalidad de restablecimiento de contraseña. • Instrucción: Generar casos de prueba al estilo Gherkin para la historia de usuario y el criterio de aceptación. Utilizar los siguientes ejemplos predefinidos como guía: << ejemplos predefinidos >>. • Datos de entrada: <<< historia de usuario >>> y <<< criterio de aceptación >>>. • Restricciones: Utilizar la sintaxis “Dado-Cuando-Entonces” (Given-When-Then) y asegurar la alineación con el criterio de aceptación. • Formato de salida: Respetar el formato de caso de prueba estilo Gherkin proporcionado.
+
+c) • Instrucción: C • Rol: Actuar como analista de prueba. • Contexto: Usted está probando una funcionalidad de restablecimiento de contraseña. • Instrucción: Generar casos de prueba al estilo Gherkin para la historia de usuario y el criterio de aceptación. Basarse en buenas prácticas para crear casos de prueba. • Datos de entrada: <<< historia de usuario >>> y <<< criterio de aceptación >>>. • Restricciones: Utilizar la sintaxis “Dado-Cuando-Entonces” (Given-When-Then) y asegurar la alineación con el criterio de aceptación. • Formato de salida: Respetar el formato de caso de prueba estilo Gherkin proporcionado.
+
+d) • Rol: Actuar como analista de prueba. • Contexto:Usted está probando una funcionalidad de restablecimiento de contraseña. • Instrucción: Generar, al menos, dos casos de prueba de estilo Gherkin para la historia de usuario y el criterio de aceptación. Concentrarse en los casos extremos.•Datos de entrada: <<< historia de usuario >>> y <<< criterio de aceptación >>>. •Restricciones: Asegurar que todos los casos de prueba sigan la sintaxis “Dado-Cuando-Entonces” (Given-When-Then). •Formato de salida: Respetar el formato de caso de prueba estilo Gherkin proporcionado.
 
 Pregunta: 14
 Puntos: 01
-Mejora de instrucción para análisis de regresión. ¿Cuál de las siguientes mejoras se ajustaría MEJOR a la buena práctica?
+Se le ha encomendado la tarea de aplicar instrucción estructurada para analizar los resultados de las pruebas de regresión. A continuación se muestra un borrador inicial de la instrucción:
+• Rol: Actuar como analista de prueba.
+• Contexto: Analizar los resultados sin procesar de las pruebas de regresión de un ciclo de ejecución de prueba reciente.
+• Instrucción: Identificar discrepancias en los resultados de las pruebas.
+• Datos de entrada: Utilizar el archivo adjunto que contiene los resultados sin procesar de las pruebas.
+• Restricciones: Utilizar la lista de anomalías conocidas para realizar una verificación cruzada.
+• Formato de salida: Proporcionar una lista de discrepancias en formato de tabla.
+
+Se le pide que mejore esta instrucción. ¿Cuál de las siguientes mejoras se ajustaría MEJOR a la buena práctica de ingeniería de instrucciones estructuradas para el análisis exhaustivo de informes de pruebas de regresión?
+
 a) Añadir un paso para agrupar problemas similares y cotejar los hallazgos con la lista de anomalías conocidas.
 b) Especificar que el rol es el de analista de pruebas de regresión especializado en información útil.
 c) Ampliar la instrucción para incluir la separación de los resultados esperados y los resultados reales, el agrupamiento de dificultades y el resaltado de discrepancias.
-d) Incluir referencias a principios de la prueba de regresión en las restricciones.
+d) Incluir referencias a principios de la prueba de regresión, como “Dado-Cuando-Entonces (“Given-When-Then”)” en las restricciones.
 
 Pregunta: 15
 Puntos: 01
-Mejora de métricas procesables. ¿Cuál potencia en MAYOR MEDIDA la capacidad del MLG?
-a) Especificar la función de un gestor centrado en información útil.
-b) Añadir instrucción para incluir riesgos potenciales identificados.
-c) Ampliar el formato de salida para incluir un resumen en lenguaje sencillo que interprete las métricas y describa pasos siguientes.
-d) Enfatizar las restricciones de lenguaje claro y evitar jerga técnica.
+Está utilizando un MLG para ayudar a preparar métricas de prueba procesables a partir de datos sin procesar. Las métricas incluyen el avance de la prueba, las tendencias de defectos y la cobertura, que se muestran gráficamente y se explican con texto. Su objetivo es mejorar el proceso de prueba para asegurar que las métricas generadas sean precisas, procesables y fácilmente interpretables por los implicados.
+A continuación se muestra un borrador inicial de una instrucción utilizada para instruir a la IA:
+• Rol: Actuar como gestor de pruebas.
+• Contexto: Se le proporcionan datos sin procesar procedentes de herramientas de prueba.
+• Instrucción: Generar métricas de avance de la prueba, métricas de tendencia de defectos y métricas de cobertura a partir de los datos sin procesar.
+• Datos de entrada: Utilizar el archivo adjunto que contiene los resultados sin procesar de la prueba.
+• Restricciones: Asegurarse de que el resultado sea conciso y comprensible.
+• Formato de salida: Mostrar las métricas en un cuadro de mando (panel de control).
+
+Se le pide que mejore esta instrucción. ¿Cuál de las siguientes mejoras potenciaría en MAYOR MEDIDA la capacidad del MLG para generar métricas precisas y aplicables?
+
+a) Especificar que la función es la de un gestor de prueba centrado en la obtención de información útil y el apoyo a la toma de decisiones, asegurando un análisis en profundidad de los datos de prueba.
+b) Añadir una instrucción para incluir los riesgos potenciales identificados a partir de las tendencias en las métricas generadas, junto con su evaluación de impacto y niveles de prioridad.
+c) Ampliar el formato de salida para incluir un resumen en lenguaje sencillo que interprete las métricas y describa los siguientes pasos para los implicados.
+d) Enfatizar las restricciones de que la salida también sea fácilmente interpretable por los implicados, utilizando un lenguaje claro y evitando la jerga técnica en toda la respuesta.
 
 Pregunta: 16
 Puntos: 01
-Sistema basado en IA con problema del oráculo. Se dispone de reglas de transformación. ¿Técnica de prompting MÁS adecuada?
+Su objetivo es crear casos de prueba para un sistema basado en IA que adolece del problema del oráculo de prueba, lo que le impide determinar los resultados esperados. Solo puede contar con unos pocos casos de prueba existentes con resultados esperados conocidos. Mediante un análisis adecuado, ha identificado un conjunto de reglas de transformación bien definidas que especifican cómo los cambios en las entradas afectan a los resultados esperados. Estas reglas se pueden aplicar a todos los casos de prueba existentes. Ha decidido apoyarse en la IA generativa, proporcionando a un MLG determinado la siguiente información: los casos de prueba existentes con sus entradas y resultados esperados, una descripción clara de las reglas de transformación y directrices para generar casos de prueba adicionales aplicando con precisión estas reglas a los casos de prueba existentes pertinentes. Con la información especificada, el MLG elegido puede generar directamente casos de prueba adicionales en línea con sus expectativas.
+
+¿Cuál de las siguientes técnicas de formulación de instrucciones es la MÁS adecuada para alcanzar su objetivo en este escenario?
+
 a) Formulación de instrucciones con pocos ejemplos
 b) Encadenamiento de instrucciones
 c) Metainstrucción
@@ -448,47 +489,60 @@ d) Formulación de instrucciones sin ejemplos
 
 Pregunta: 17
 Puntos: 01
-Evaluación de rendimiento del modelo IA para software de entretenimiento. ¿Qué combinación de métricas y acciones asegura una evaluación más completa?
-a) Evaluar la diversidad de casos de prueba y utilizar la tasa de éxito de ejecución.
-b) Aplicar métricas de exactitud y completitud para validar casos con requisitos y confiar en eficiencia temporal.
-c) Concentrarse en precisión para conformidad y adecuación contextual con tasa de éxito para alineación.
-d) Priorizar relevancia y adecuación contextual de todos los resultados e incluir métricas de diversidad.
+Usted está utilizando la IA generativa para ayudar a probar una aplicación de software de entretenimiento. El modelo de IA generativa genera casos de prueba para escenarios de interacción con el usuario, scripts de prueba para interacciones con la IPA (Interfaz de Programación de Aplicaciones) y datos de prueba sintéticos para abordar casos extremos.
+
+Para evaluar eficazmente el rendimiento del modelo de IA generativa y perfeccionar las indicaciones, ¿qué combinación de métricas y acciones asegura en MAYOR MEDIDA una evaluación y una mejora más completas?
+
+a) Evaluar la diversidad de los casos de prueba para asegurar la variedad de los escenarios de entrada y utilizar la tasa de éxito de la ejecución de las pruebas para validar la funcionalidad de los guiones de prueba de IPA generados.
+b) Aplicar métricas de exactitud y completitud para validar los casos de prueba con respecto a los requisitos del software de entretenimiento y confiar en la eficiencia temporal para comparar los guiones de prueba generados por IA con los esfuerzos de prueba manuales.
+c) Concentrarse en la precisión para asegurar que los datos de prueba generados cumplan con los estándares de conformidad del software de entretenimiento, mientras que que la adecuación contextual y la tasa de éxito en la ejecución de las pruebas evalúan la alineación y la usabilidad de los guiones de prueba.
+d) Priorizar la relevancia y la adecuación contextual de todos los resultados para mantener la consistencia con los requisitos del software de entretenimiento e incluir métricas de diversidad para ampliar la cobertura de los casos extremos.
 
 Pregunta: 18
 Puntos: 01
-Determinar por qué un MLG genera consistentemente errores. ¿Técnica MÁS adecuada?
+¿Cuál de las siguientes técnicas para evaluar y perfeccionar de forma iterativa las instrucciones es la MÁS adecuada para determinar por qué un MLG genera de forma CONSISTENTE casos de prueba con resultados esperados erróneos que contradicen los requisitos de entrada, proporcionando así información para optimizar la instrucción y evitar errores similares?
+
 a) Análisis de resultados.
 b) Prueba A/B de instrucciones.
-c) Ajuste de la longitud y especificidad.
-d) Integración de retroalimentación de usuario.
+c) Ajuste de la longitud y la especificidad de las instrucciones.
+d) Integración de la retroalimentación de usuario.
 
 Pregunta: 19
 Puntos: 01
 ¿Qué es una alucinación en el contexto de las salidas de un MLG?
-a) Un error lógico en el razonamiento de varios pasos.
-b) Un sesgo en la salida causado por datos de entrenamiento.
-c) Una generación de resultados irrelevantes o objetivamente incorrectos.
-d) Una limitación para comprender perspectivas no inglesas.
+
+a) Un error lógico en el que el MLG falla a la hora de seguir con precisión un proceso de razonamiento de varios pasos.
+b) Un sesgo en la salida del MLG causado por los datos de entrenamiento que favorecen ciertas perspectivas.
+c) Una generación de resultados irrelevantes o objetivamente incorrectos por parte del MLG para una tarea determinada.
+d) Una limitación del MLG para comprender perspectivas que no sean en inglés en tareas de generación de pruebas.
 
 Pregunta: 20
 Puntos: 01
-Tienda electrónica. Prestaciones: carro, códigos descuento, confirmación pedidos. ¿Cuál es MÁS PROBABLE que sea una alucinación?
-a) Verificar añadir elementos al carrito.
-b) Verificar no poder aplicar código caducado.
-c) Verificar recibo de correo tras pedido.
-d) Verificar creación de lista de deseos.
+Usted está utilizando IA generativa para crear casos de prueba para una aplicación de comercio electrónico (tienda electrónica). Las siguientes prestaciones se han mencionado explícitamente en la descripción del proyecto:
+• gestión del carro de la compra.
+• uso de códigos de descuento.
+• generación de correos electrónicos de confirmación de pedidos.
+
+Basándose en estos detalles, ¿cuál de los siguientes casos de prueba generados por IA es MÁS PROBABLE que represente una alucinación?
+
+a) Verificar que un usuario puede añadir varios elementos a su carro de la compra y proceder al pago.
+b) Verificar que un usuario no puede aplicar un código de descuento caducado durante el proceso de pago.
+c) Verificar que un usuario recibe un correo electrónico de confirmación después de realizar correctamente un pedido.
+d) Verificar que un usuario puede crear una lista de deseos para guardar sus artículos favoritos para más adelante.
 
 Pregunta: 21
 Puntos: 01
-Beneficio de formatos de entrada claros y estructurados.
-a) Ayuda a reducir el esfuerzo del ajuste fino.
-b) Ayuda a los MLG a generar resultados menos ambiguos.
-c) Ayuda a generar resultados más relevantes.
-d) Ayuda a generar resultados más creativos.
+¿Cuál de las siguientes opciones se refiere a un beneficio que está MÁS directamente asociado con el uso de formatos de entrada de datos claros y estructurados cuando se trabaja con MLG para tareas de prueba?
+
+a) Ayuda a reducir el esfuerzo necesario para lograr un ajuste fino de los MLG para tareas de prueba.
+b) Ayuda a los MLG a generar resultados menos ambiguos para tareas de prueba.
+c) Ayuda a los MLG a generar resultados más relevantes para el contexto en las tareas de prueba.
+d) Ayuda a los MLG a generar resultados más creativos en las tareas de prueba.
 
 Pregunta: 22
 Puntos: 01
-Estrategia para reducir la variable en los resultados.
+¿Qué estrategia puede ayudar a reducir la variable en los resultados del MLG al reducir la distribución de probabilidad durante la inferencia?
+
 a) Aumentar la tasa de aprendizaje.
 b) Reducir la configuración de temperatura.
 c) Aumentar la semilla aleatoria.
@@ -496,15 +550,20 @@ d) Reducir la semilla aleatoria.
 
 Pregunta: 23
 Puntos: 01
-Enunciado INCORRECTO sobre privacidad de datos.
-a) Puede exponer involuntariamente datos confidenciales.
-b) Pueden almacenar datos sin consentimiento explícito.
-c) El uso sin cumplir el RGPD puede dar lugar a disputas legales.
-d) Es probable que exponga datos confidenciales reales si alucina, independientemente de los datos entrenados.
+¿Cuál de los siguientes enunciados sobre los asuntos de interés relacionados con la privacidad de los datos en el uso de la IA generativa para la prueba de software es INCORRECTO?
+
+a) La IA generativa puede exponer involuntariamente datos confidenciales a través de sus salida.
+b) Las herramientas de IA generativa pueden almacenar y someter a proceso datos confidenciales sin el consentimiento explícito del usuario, lo que puede dar lugar a un uso indebido.
+c) El uso de herramientas de IA generativa sin cumplir con las normativas de protección de datos, como el Reglamento General de Protección de Datos (RGPD), puede dar lugar a disputas legales.
+d) Es probable que un MLG exponga datos confidenciales reales si tiene una alucinación mientras genera datos de prueba sintéticos, independientemente de los datos con los que se haya entrenado.
+
 
 Pregunta: 24
 Puntos: 01
-Atacante inyecta resultados falsificados en entrenamiento. ¿Tipo de vector de ataque?
+Un atacante inyecta resultados de pruebas falsificados en el conjunto de datos de entrenamiento de un MLG destinado a recomendar estrategias óptimas de cobertura de la prueba.
+
+¿A qué tipo de vector de ataque se refiere de forma MÁS ACERTADA esta descripción?
+
 a) Generación de código malicioso.
 b) Exfiltración de datos.
 c) Manipulación de solicitudes.
@@ -512,12 +571,17 @@ d) Envenenamiento de datos.
 
 Pregunta: 25
 Puntos: 01
-Correspondencia de ataque (1-4) con ejemplo (A-D).
-1. Exfiltración. 2. Manipulación solicitudes. 3. Envenenamiento datos. 4. Código malicioso.
-A. Modifica trazabilidad en ajuste fino.
-B. Instrucciones engañosas para guiones vulnerables.
-C. Revelar claves IPA confidenciales.
-D. Capturas de pantalla modificadas para ignorar problemas reales.
+Identificar la correspondencia entre cada tipo de vector de ataque contra un MLG (1-4) y el ejemplo correspondiente (A-D):
+1. Exfiltración de datos
+2. Manipulación de solicitudes
+3. Envenenamiento de datos
+4. Generación de código malicioso
+
+A. Un atacante modifica, de forma maliciosa, los datos asociados a los enlaces de trazabilidad entre los requisitos y los casos de prueba en el conjunto de datos utilizado para el ajuste fino de un MLG, comprometiendo su exactitud en la generación de casos de prueba a partir de los requisitos.
+B. Un atacante crea y proporciona de forma maliciosa instrucciones engañosas que inducen a un MLG, con un ajuste fino para ayudar a los probadores en la generación automatizada de guiones de prueba, a producir guiones de prueba vulnerables con desperfectos de seguridad ocultos.
+C. Un atacante proporciona de forma maliciosa instrucciones de gran tamaño especialmente diseñadas para inducir a un MLG, con un ajuste fino para ayudar a los probadores a generar casos de prueba, a revelar accidentalmente claves de la IPA (Interfaz de Programación de Aplicaciones) confidenciales heredadas de proyectos de prueba anteriores.
+D. Un atacante envía de forma maliciosa capturas de pantalla de referencia cuidadosamente modificadas a un marco de trabajo de pruebas visuales que utiliza un MLG para el análisis visual comparativo, con el fin de engañar al MLG para que ignore sistemáticamente los problemas reales de la interfaz de usuario durante las pruebas de regresión.
+
 a) 1C, 2D, 3A, 4B
 b) 1B, 2D, 3A, 4C
 c) 1D, 2C, 3B, 4A
@@ -525,126 +589,143 @@ d) 1C, 2B, 3D, 4A
 
 Pregunta: 26
 Puntos: 01
-Estrategia que aborda MEJOR los riesgos de privacidad.
-a) Utilizar varios MLG para comparar.
-b) Reemplazar datos confidenciales por versión anónima.
-c) Permitir acceso sin restricciones para entrenamiento.
-d) Desactivar cifrado para agilizar.
+¿Cuál de las siguientes estrategias aborda MEJOR los riesgos de privacidad de los datos en el contexto de la prueba de software impulsada por IA generativa?
+
+a) Utilizar varios MLG para evaluar y comparar los resultados de las pruebas con el fin de mejorar la precisión.
+b) Reemplazar los datos de prueba confidenciales por una versión anónima de los mismos.
+c) Permitir el acceso sin restricciones a los datos de prueba confidenciales para mejorar el entrenamiento del modelo de IA generativa.
+d) Desactivar el cifrado de los datos de prueba confidenciales para agilizar los procesos de almacenamiento y transmisión de datos.
 
 Pregunta: 27
 Puntos: 01
-Consumo de energía y emisiones de CO2. Enunciado CORRECTO.
-a) Generación de imágenes consume más pero produce menos CO2.
-b) Búsquedas GenAI consumen mucho menos que tradicionales.
-c) Generación de imágenes consume mucha más energía que texto por complejidad de proceso.
-d) Tareas de texto consumen muy poca energía sin impacto significativo.
+¿Cuál de las siguientes opciones sobre el impacto del uso de MLG en el consumo de energía y las emisiones de CO2 es CORRECTA?
+
+a) Las tareas de generación de imágenes consumen mucha más energía que las tareas de generación de texto, pero producen menos emisiones de CO2.
+b) Las búsquedas impulsadas por IA generativa consumen mucha menos energía que las búsquedas web tradicionales debido a sus algoritmos optimizados.
+c) Las tareas de generación de imágenes consumen mucha más energía que las de generación de texto debido a su mayor complejidad en términos de procesamiento.
+d) Las tareas de generación de texto consumen muy poca energía, lo que permite que millones de usuarios las realicen sin un consumo energético significativo.
 
 Pregunta: 28
 Puntos: 01
-Marco legal que aborda riesgos y clasifica aplicaciones. (marca las correctas)
-a) ISO/IEC 25010
-b) ISO/IEC 23053
-c) Ley de IA de la UE (EU AI Act)
-d) ISO/IEC 42001
-e) ISO/IEC/IEEE 29119-3
+¿Cuáles DOS de las siguientes normas, o partes de ellas, son MÁS relevantes para el uso de la IA generativa en la prueba de software?
+
+a) ISO/IEC 25010:2023
+b) ISO/IEC 23053:2022
+c) ISO/IEC/IEEE 29119-2:2021
+d) ISO/IEC 42001:2023
+e) ISO/IEC/IEEE 29119-3:2021
 
 Pregunta: 29
 Puntos: 01
-Componente de arquitectura responsable de integrar múltiples fuentes de datos.
+¿Cuál de los siguientes componentes de una aplicación impulsada por MLG se encarga de combinar la entrada del usuario con datos estructurados y semánticamente similares para preparar una instrucción para el MLG?
+
 a) capa de servicios
-b) capa de presentación
+b) capa de presentación (“front end”)
 c) componente de autenticación
 d) componente de posprocesamiento
 
 Pregunta: 30
 Puntos: 01
-Uso MÁS adecuado del marco GAR (RAG).
-a) Consulta especificando una función, recupera de base vectorial y combina con históricos.
-b) Consulta especificando todas las funciones, recupera todo el conjunto de datos.
-c) Revisar manualmente información recuperada antes de refinar consulta.
-d) Apoyarse en datos internos sin integrar directamente información recuperada.
+Usted es un probador que trabaja en una aplicación bancaria que incluye prestaciones como el inicio de sesión de usuarios, la gestión de cuentas y las transacciones seguras. La documentación del sistema, incluidas las especificaciones de la IPA (Interfaz de Programación de Aplicaciones) y los requisitos de seguridad, se almacena en una base de datos vectorial, mientras que los casos de prueba históricos se almacenan en una base de datos relacional. Su tarea consiste en generar casos de prueba utilizando un marco de trabajo de generación aumentada por recuperación (GAR) para asegurar la alineación con las últimas especificaciones y requisitos.
+
+¿Cuál de las siguientes opciones representa el uso MÁS adecuado del marco GAR en este escenario?
+
+a) Lanzar una consulta especificando una función que se vaya a probar. El marco GAR recuperará las especificaciones y requisitos relevantes de la base de datos vectorial, los combinará con casos de prueba históricos y generará automáticamente casos de prueba precisos y sensibles al contexto a través del MLG.
+b) Lanzar una consulta especificando todas las funciones que se van a probar. El marco GAR recuperará las especificaciones y requisitos relevantes de la base de datos vectorial, los combinará con casos de prueba históricos y generará automáticamente casos de prueba precisos y sensibles al contexto a través del MLG.
+c) Utilizar el marco RAG para recuperar casos de prueba históricos de la base de datos relacional y requisitos de seguridad de la base de datos vectorial. Revisar manualmente la información recuperada antes de refinar la consulta para que el MLG genere casos de prueba específicos.
+d) Apoyarse en los datos de entrenamiento internos del MLG para generar casos de prueba mientras se utiliza el marco GAR o la recuperación de referencias sin integrar directamente la información recuperada en el proceso de generación.
 
 Pregunta: 31
 Puntos: 01
-Mejoras de agentes autónomos y semiautónomos.
-a) Eficiencia y calidad mediante uso equilibrado de sistemas agente único/multiagente.
-b) Calidad añadiendo comprobaciones complejas a expensas de la eficiencia.
-c) Eficiencia y calidad aprovechando capacidad con diferentes niveles de interacción humana.
-d) Eficiencia y calidad eliminando necesidad de verificación.
+¿Cuál de las siguientes opciones describe MEJOR las mejoras que los agentes autónomos y semiautónomos impulsados por MLG aportan a la automatización de procesos de prueba?
+
+a) Pueden mejorar tanto la eficiencia como la calidad en la automatización del proceso de prueba mediante un uso equilibrado de sistemas de agente único y multiagente.
+b) Pueden mejorar la calidad en la automatización de los procesos de prueba añadiendo comprobaciones de verificación complejas, aunque a expensas de la eficiencia.
+c) Pueden mejorar tanto la eficiencia como la calidad en la automatización de los procesos de prueba aprovechando su capacidad para operar con diferentes niveles de interacción humana.
+d) Pueden mejorar tanto la eficiencia como la calidad en la automatización de los procesos de prueba, al tiempo que eliminan la necesidad de verificación dentro de estos procesos de prueba.
 
 Pregunta: 32
 Puntos: 01
-Ajuste fino (fine-tuning). Enunciado INCORRECTO.
-a) Implica entrenar con datos específicos para mejorar rendimiento.
-b) Sustituye conocimiento general por razonamiento específico y asegura ausencia de sobreajuste.
-c) Modifica parámetros para adaptar a un dominio o tarea.
-d) Requiere conjuntos de datos de alta calidad para evitar sesgos.
+¿Cuál de los siguientes enunciados sobre el ajuste fino de modelos de lenguaje para tareas de prueba específicas es INCORRECTO?
+
+a) El ajuste fino implica entrenar un modelo preentrenado con datos específicos de la tarea para mejorar su rendimiento y su conocimiento del dominio.
+b) El ajuste fino dota al modelo de lenguaje de nuevas capacidades al sustituir su conocimiento general por un razonamiento específico para la tarea, lo que asegura la ausencia de sobreajuste.
+c) El ajuste fino modifica los parámetros de un modelo preentrenado utilizando un conjunto de datos específico para adaptarlo a un dominio o tarea concretos.
+d) El ajuste fino requiere conjuntos de datos de alta calidad y específicos para la tarea, a fin de evitar resultados sesgados o inexactos.
 
 Pregunta: 33
 Puntos: 01
-Objetivo principal de OpsMLG.
-a) Evitar dependencia de GenAI.
-b) Gestionar MLG en su ciclo de vida (privacidad, seguridad, costes).
-c) Limitar a soluciones basadas en chatbot.
-d) Automatizar sin supervisión humana.
+¿Cuál de las siguientes opciones describe MEJOR el objetivo principal de las operaciones del modelo de lenguaje grande (OpsMLG) a la hora de implementar y gestionar los MLG para tareas de prueba?
+
+a) Evitar la dependencia de la IA generativa en los procesos de prueba.
+b) Gestionar los MLG de forma eficaz a lo largo de su ciclo de vida, teniendo en cuenta aspectos como la privacidad, la seguridad y los costes.
+c) Limitar el uso de los MLG a soluciones de prueba basadas en chatbot para reducir la complejidad.
+d) Automatizar completamente todas las tareas de prueba sin necesidad de supervisión humana.
 
 Pregunta: 34
 Puntos: 01
-IA en la sombra. Enunciado CORRECTO.
-a) Garantiza conformidad con políticas.
-b) Elimina necesidad de licencias claras.
-c) Reduce riesgo de disputas de propiedad intelectual.
-d) Puede dar lugar a accesos no autorizados a información confidencial.
+¿Cuál de los siguientes enunciados sobre la IA en la sombra es CORRECTO?
+
+a) La IA en la sombra garantiza la conformidad con las políticas de datos de la organización y las normativas generales sobre IA.
+b) La IA en la sombra garantiza la conformidad con las políticas de datos de la organización y las normativas generales sobre IA.
+c) La IA en la sombra reduce el riesgo de disputas sobre propiedad intelectual.
+d) La IA en la sombra puede dar lugar a accesos no autorizados a información confidencial.
 
 Pregunta: 35
 Puntos: 01
-Estrategia de GenAI. Aspecto clave.
-a) Asegurar certificación específica para miembros.
-b) Seleccionar MLG que se integren con entornos y herramientas existentes.
-c) Disponer de la mayor cantidad de datos posible.
-d) Recopilar métricas estándar de ML supervisado clásico.
+¿Cuál de las siguientes opciones es un aspecto clave a tener en cuenta al definir una estrategia de IA generativa para la prueba de software?
+
+a) Preparar programas de formación diseñados para asegurar que los miembros del equipo obtengan una certificación específica para cada MLG que utilicen.
+b) Seleccionar MLG que puedan integrarse adecuadamente con los entornos de prueba y las herramientas de prueba existentes.
+c) Asegurar que se dispone de la mayor cantidad posible de datos de entrada para aumentar la probabilidad de obtener resultados efectivos del MLG.
+d) Recopilar métricas estándar de aprendizaje automático supervisado para la evaluación de la efectividad de los resultados del MLG.
 
 Pregunta: 36
 Puntos: 01
-Criterio clave para seleccionar un MLG.
-a) Comparar con puntos de referencia de generación de código.
-b) Evaluar costes recurrentes (recursos computacionales).
-c) Comparar con puntos de referencia comunitarios para total compatibilidad.
-d) Evaluar costes recurrentes de una prueba de concepto.
+¿Cuál de los siguientes enunciados describe MEJOR uno de los criterios clave para seleccionar un MLG adecuado para tareas de prueba específicas dentro de una organización de prueba?
+
+a) Un criterio de selección clave consiste en evaluar el rendimiento del MLG en las tareas de prueba en comparación con los puntos de referencia disponibles públicamente para los MLG en la generación de código.
+b) Un criterio de selección clave consiste en evaluar los costes recurrentes, como los asociados a los recursos computacionales necesarios para utilizar el MLG.
+c) Un criterio de selección clave consiste en evaluar el MLG en comparación con los puntos de referencia comunitarios disponibles públicamente para asegurar su total compatibilidad con ellos.
+d) Un criterio de selección clave consiste en evaluar los costes recurrentes, como los asociados a una prueba de concepto destinada a demostrar la idoneidad de un MLG para las tareas de prueba.
 
 Pregunta: 37
 Puntos: 01
-Fases clave en la adopción de GenAI.
+¿Cuáles son las fases clave en la adopción de la IA generativa en una organización de prueba?
+
 a) Descubrimiento, inicio y definición del uso, utilización e iteración.
-b) Concienciación, priorización, monitorización.
-c) Planificación, experimentación, evaluación.
-d) Formación, prueba, implementación.
+b) Concienciación, priorización del uso, monitorización del rendimiento.
+c) Planificación, experimentación, evaluación y perfeccionamiento.
+d) Formación, prueba, implementación y escalado.
 
 Pregunta: 38
 Puntos: 01
-Ejemplo de conocimiento/habilidad necesario.
-a) Dominar técnicas para evitar que los MLG sufran alucinaciones.
-b) Seleccionar enfoques de automatización adecuados.
-c) Elegir el MLG más adecuado basándose en capacidad de adaptarse.
-d) Asegurar que datos de validación sean de alta calidad.
+¿Cuál de las siguientes opciones es la MEJOR referencia a un ejemplo de conocimientos y/o habilidades necesarios para que los probadores trabajen de forma efectiva con MLG en el proceso de prueba?
+
+a) Dominar técnicas específicas destinadas a evitar que los MLG sufran alucinaciones y cometan errores de razonamiento al realizar tareas de prueba específicas.
+b) Seleccionar e implementar enfoques de automatización de prueba adecuados, como la automatización de pruebas guiada por palabra clave, para automatizar los procesos de prueba.
+c) Elegir el MLG más adecuado basándose en criterios como su capacidad para adaptarse o personalizarse para realizar tareas de prueba específicas.
+d) Asegurar que los datos de validación y prueba utilizados en el desarrollo del MLG sean de la más alta calidad.
 
 Pregunta: 39
 Puntos: 01
-Enfoque para desarrollar habilidades.
-a) Cursos con expertos para integrar la IA de una sola vez.
-b) Fomentar experimentación independiente sin proceso estructurado.
-c) Aprendizaje práctico y gradual con ejercicios guiados y comunidades.
-d) Cursos teóricos con expertos para integración gradual.
+¿Cuál es el MEJOR enfoque para desarrollar habilidades dentro de los equipos de prueba con el fin de apoyar específicamente la adopción de la IA generativa?
+
+a) Confiar principalmente en cursos impartidos por expertos externos con actividades que incluyan aprendizaje a través de experiencia práctica, con el objetivo de integrar la IA en todas las tareas de prueba diarias de una sola vez.
+b) Fomentar la experimentación independiente con varios MLG sin seguir un proceso estructurado.
+c) Adoptar un proceso de aprendizaje práctico y gradual respaldado por ejercicios guiados, aprendizaje entre pares y comunidades de intercambio de conocimientos.
+d) Confiar principalmente en cursos teóricos impartidos por expertos externos, con el objetivo de lograr la integración gradual de la IA en las tareas diarias de prueba en línea con el aprendizaje actual.
 
 Pregunta: 40
 Puntos: 01
-Adopción de GenAI y roles.
-a) Probadores se convierten en especialistas asistidos por IA para perfeccionar indicaciones y verificar.
-b) Jefes cambian de gestión de proyectos a comprensión interna técnica compleja.
-c) Probadores cambian a supervisión de procesos (responsabilidad de jefes).
-d) Jefes dependen únicamente de IA para productividad.
+¿Cuál de las siguientes respuestas describe MEJOR cómo la adopción de la IA generativa para la prueba de software afecta a los roles y responsabilidades de probadores y jefes de prueba dentro de una organización de prueba?
+
+a) Los probadores cambian su enfoque de concentrarse en el diseño manual de los casos de prueba a guiar y verificar el producto de prueba generado por la IA.
+b) Los jefes de prueba cambian su enfoque de la gestión de proyectos de de prueba a la comprensión del funcionamiento interno de las tecnologías de IA generativa.
+c) Los probadores cambian su enfoque del diseño manual de casos de prueba a la supervisión de los procesos de prueba basados en IA.
+d) Los jefes de prueba cambian su enfoque de depender de las personas a depender únicamente de la IA generativa para aumentar la productividad en las tareas de prueba.
         `.trim(),
-                answers: `
+		answers: `
 1: D
 2: C
 3: B
@@ -686,5 +767,5 @@ d) Jefes dependen únicamente de IA para productividad.
 39: C
 40: A
         `.trim()
-        }
+	}
 };
