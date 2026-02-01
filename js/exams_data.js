@@ -19,7 +19,7 @@ const CERTIFICATIONS = {
 		name: "ISTQB CT-TAS",
 		icon: "⚙️",
 		desc: "Certified Tester Test Automation Strategy.",
-		exams: ["ct_tas_sample"]
+		exams: ["ct_tas_official"]
 	}
 };
 
@@ -802,15 +802,532 @@ d. Escribir código
 `.trim(),
 		answers: "1: B"
 	},
-	"ct_tas_sample": {
+	"ct_tas_official": {
 		certId: "ct_tas",
-		name: "CT-TAS Sample Exam",
-		text: `1. (1 pto) ¿Cuál es un objetivo de la TAS?
-a. Automatizar todo
-b. Definir el enfoque de automatización
-c. Reemplazar a los testers
-d. Usar Selenium para todo
+		name: "ISTQB CT-TAS Oficial (A v1.2)",
+		text: `
+1. (1 pto) Usted analiza la introducción de la automatización de pruebas con la gestión del proyecto. ¿Qué afirmaciones sobre las ventajas y limitaciones de la automatización de pruebas son correctas?
+
+a) Los casos de prueba automatizados son consistentes y pueden repetirse cualquier número de veces en diferentes versiones del sistema bajo prueba (SUT) y/o entornos.
+b) Los recursos limitados en su asignación solo a la automatización de pruebas ya no están disponibles para las pruebas manuales.
+c) Las herramientas de automatización de pruebas deben mantenerse continuamente para estar al día. Este esfuerzo de mantenimiento tiene un impacto negativo en los costes de las pruebas.
+d) Con la automatización de pruebas, se pueden realizar pruebas que no pueden ejecutarse manualmente o que solo se pueden hacer con un esfuerzo significativo.
+e) El feedback sobre la calidad del software tarda mucho más porque los resultados de las pruebas suelen tener que ser evaluados por un probador.
+
+Seleccione DOS opciones.
+
+---
+
+2. (1 pto) ¿Cuál de las siguientes afirmaciones describe un factor técnico de éxito importante para cualquier proyecto de automatización de pruebas de gran envergadura?
+
+a) La estrategia de automatización de pruebas debe garantizar que las diferentes áreas del SUT puedan probarse de la misma manera.
+b) En las pruebas automatizadas de GUI, los datos de prueba y los controles de interacción deben estar muy estrechamente acoplados al diseño de la GUI.
+c) Asegurarse de que los scripts de prueba automatizados puedan aislarse y retirarse fácilmente cuando ya no sean útiles o necesarios en una ejecución de prueba actual.
+d) El proyecto de automatización de pruebas debe soportar la automatización de todas las pruebas manuales para que la automatización de pruebas logre un valor a largo plazo.
+
+Seleccione UNA opción.
+
+---
+
+3. (1 pto) ¿Cuál de los siguientes NO es un enfoque recomendado para establecer un Marco de Automatización de Pruebas (TAF) que sea fácil de usar y mantener?
+
+a) Definir e implementar facilidades para la elaboración de informes de prueba (test reporting).
+b) Facilitar la resolución de problemas (troubleshooting).
+c) Incluir automatización de pruebas que sea sensible a los cambios en la interfaz de usuario (UI).
+d) Mantener actualizadas las pruebas automatizadas.
+
+Seleccione UNA opción.
+
+---
+
+4. (1 pto) ¿Qué NO es un factor de éxito para un Proyecto de Automatización de Pruebas?
+
+a) Pruebas que soporten la automatización de las mismas.
+b) Desacoplamiento de la interacción de la GUI y los datos de prueba.
+c) Los desafíos de automatización de pruebas del SUT deben abordarse primero.
+d) Exponer las APIs como públicas.
+
+Seleccione UNA opción.
+
+---
+
+5. (1 pto) Su empresa planea introducir la automatización de pruebas y le ha pedido que lidere el proyecto. Para probar la efectividad de la automatización de pruebas, ¿qué proyecto debería elegir para realizar un piloto?
+
+a) Proyecto Alpha: muy pequeño, adición funcional mínima.
+b) Proyecto Beta: aplicación estándar madura.
+c) Proyecto Gamma: prototipo temprano e inestable.
+d) Proyecto Delta: ya lleva retraso, automatización para tratar de ponerse al día.
+
+Seleccione UNA opción.
+
+---
+
+6. (1 pto) ¿Cuál de los siguientes NO es un buen argumento para externalizar (outsource) su automatización de pruebas?
+
+a) Software muy especializado, se necesita enfoque interno en otros aspectos.
+b) El conocimiento ya está disponible internamente.
+c) Existen especialistas en automatización de pruebas (TAEs) pero no están disponibles temporalmente.
+d) No se necesita hardware ni software adicional.
+
+Seleccione UNA opción.
+
+---
+
+7. (1 pto) ¿Cuál es la principal ventaja de una licencia flotante (floating license)?
+
+a) Pagar solo por el tiempo de uso.
+b) Es más fácil obtener soporte.
+c) Se puede modificar fácilmente.
+d) Puede ser utilizada por muchos empleados en diferentes sistemas.
+
+Seleccione UNA opción.
+
+---
+
+8. (1 pto) ¿Qué factor de coste NO debería influir en su decisión sobre una estrategia de implementación de automatización de pruebas?
+
+a) Hardware y licencias.
+b) Limitaciones de tiempo.
+c) Número de Arquitecturas de Automatización de Pruebas (TASs).
+d) Mantenimiento.
+
+Seleccione UNA opción.
+
+---
+
+9. (1 pto) Usted es un líder de pruebas y quiere fortalecer su equipo de pruebas. ¿En qué habilidades debería centrarse?
+
+a) Sólidos conocimientos técnicos del SDLC (Ciclo de Vida de Desarrollo de Software).
+b) Confianza en sí mismo.
+c) Buen programador pero prefiere trabajar solo.
+d) Buenas habilidades de equipo y comunicación.
+e) Experiencia liderando equipos de prueba.
+
+Seleccione DOS opciones.
+
+---
+
+10. (1 pto) Relacione las afirmaciones con la forma correcta de la pirámide de automatización de pruebas.
+
+Formas:
+1. Forma de Pirámide
+2. Forma de Cono de Helado (Ice cream cone)
+3. Forma de Reloj de Arena (Hourglass)
+4. Forma de Paraguas (Umbrella)
+
+Afirmaciones:
+A. Principalmente pruebas de UI.
+B. Fuertes pruebas de API y UI, detección tardía de defectos.
+C. Más pruebas de bajo nivel, feedback rápido.
+D. Pocas pruebas de integración, muchas pruebas en la parte superior e inferior.
+
+Opciones:
+a) 1A, 2B, 3C, 4D
+b) 1C, 2B, 3D, 4A
+c) 1B, 2D, 3C, 4A
+d) 1D, 2A, 3D, 4C
+
+Seleccione UNA opción.
+
+---
+
+11. (2 ptos) Usted define una estrategia de prueba con capas de UI, API, integración y componentes. ¿Qué afirmaciones son verdaderas?
+
+1. Las configuraciones de UI poco comunes pueden seguir siendo relevantes.
+2. Las pruebas de API incluyen pruebas aisladas e integradas.
+3. Las pruebas de GUI necesitan poco mantenimiento en comparación con las de API.
+4. Se recomiendan las pruebas de API para la mayoría de los esfuerzos de automatización.
+5. Las pruebas de componentes validan casos de uso a nivel de sistema.
+6. Las pruebas de integración validan las interacciones entre componentes.
+7. Las pruebas de componentes permiten una detección de defectos temprana y precisa.
+8. Las pruebas de componentes son menos importantes para funcionalidades complejas.
+
+Opciones:
+a) 1, 2, 4, 6, 7
+b) 1, 2, 5, 6, 8
+c) 1, 3, 5, 7, 8
+d) 2, 4, 5, 6, 7
+
+Seleccione UNA opción.
+
+---
+
+12. (1 pto) Proporcione DOS razones para considerar el "shift right" (desplazamiento a la derecha).
+
+a) Ahorrar recursos de probadores.
+b) Ampliar el alcance de la automatización.
+c) Mover las pruebas a fases más tempranas.
+d) Identificar problemas de producción de forma temprana.
+e) Lanzamientos canario (Canary releases).
+
+Seleccione DOS opciones.
+
+---
+
+13. (1 pto) Como líder de pruebas que trabaja con software heredado (legacy software), ¿cuáles son DOS aspectos importantes?
+
+a) Convertir primero a microservicios.
+b) Reescribir todas las pruebas.
+c) Aumentar la cobertura de integración del sistema.
+d) Centrarse únicamente en las pruebas de sistema.
+e) Añadir pruebas de componentes significativas.
+
+Seleccione DOS opciones.
+
+---
+
+14. (1 pto) ¿Qué afirmación describe mejor cómo se alinea la automatización de pruebas con Agile?
+
+a) La automatización es más técnica.
+b) El equilibrio de las pruebas automatizadas soporta la sostenibilidad.
+c) Agile no estima el esfuerzo de prueba.
+d) La excelencia técnica mejora la agilidad.
+
+Seleccione UNA opción.
+
+---
+
+15. (2 ptos) ¿Qué NO debería considerar al mejorar pipelines largos?
+
+a) Reducir las pruebas de UI a pruebas de humo (smoke tests).
+b) Ejecutar la regresión fuera del pipeline.
+c) Realizar pruebas de valores frontera manualmente.
+d) Reemplazar la herramienta de automatización.
+
+Seleccione UNA opción.
+
+---
+
+16. (1 pto) ¿Por qué preguntar si un caso de prueba es altamente repetible?
+
+a) Es más fácil de implementar.
+b) No debería automatizarse.
+c) Buen potencial de ROI.
+d) Ya está probado.
+
+Seleccione UNA opción.
+
+---
+
+17. (1 pto) ¿Qué desafío solo puede ser abordado mediante la automatización de pruebas?
+
+a) Integrar resultados en el pipeline.
+b) Licencias de herramientas disponibles.
+c) Se necesita intervención manual.
+d) Especificaciones poco claras.
+
+Seleccione UNA opción.
+
+---
+
+18. (1 pto) ¿Qué condición de prueba es difícil de automatizar?
+
+a) Muchas combinaciones de datos.
+b) Consistencia de la UI en diferentes plataformas.
+c) Miles de usuarios concurrentes.
+d) Idoneidad funcional en dispositivos.
+
+Seleccione UNA opción.
+
+---
+
+19. (1 pto) ¿Cómo ayuda la automatización de pruebas a acelerar el tiempo de salida al mercado (time-to-market)?
+
+a) Shift-left (desplazamiento a la izquierda) y ejecución en paralelo.
+b) Reducir la creación manual de casos de prueba.
+c) Reducir el esfuerzo de las pruebas manuales.
+d) Cubrir más combinaciones de datos.
+
+Seleccione UNA opción.
+
+---
+
+20. (1 pto) ¿Cuál es la mejor razón para automatizar las pruebas de confirmación de defectos?
+
+a) Cerrar brechas de automatización.
+b) Asegurar que la corrección funciona y permanece corregida.
+c) Justificar la severidad del defecto.
+d) Probar la gestión de la configuración.
+
+Seleccione UNA opción.
+
+---
+
+21. (1 pto) ¿Cuál es el enfoque más adecuado para probar la "Actualización del software"?
+
+a) Pruebas de failover.
+b) Pruebas de backup y restauración.
+c) Pruebas de seguridad.
+d) Revisión de documentación.
+
+Seleccione UNA opción.
+
+---
+
+22. (1 pto) ¿Cuál incluye todos los elementos necesarios para una buena estrategia de despliegue de automatización?
+
+a) Entorno, personas, accesos, scripts, datos.
+b) Herramientas, datos, accesos, scripts, licencias.
+c) Entorno, herramientas, requisitos, scripts, datos.
+d) Entorno, herramientas, accesos, scripts, datos.
+
+Seleccione UNA opción.
+
+---
+
+23. (1 pto) ¿Qué NO es una consideración de la TAS (Arquitectura de Automatización de Pruebas)?
+
+a) Configuración del entorno de prueba.
+b) Licenciamiento de herramientas.
+c) Almacenamiento central de scripts.
+d) Técnicas de diseño de pruebas manuales.
+
+Seleccione UNA opción.
+
+---
+
+24. (1 pto) ¿Qué problema técnico puede crear un riesgo para el proyecto?
+
+a) Introducción tardía de la automatización.
+b) Palabras clave (keywords) incorrectas.
+c) Problemas de personal.
+d) Actualizaciones tardías de la TAS.
+
+Seleccione UNA opción.
+
+---
+
+25. (1 pto) ¿Qué es importante para mitigar los riesgos de despliegue?
+
+a) Personas adecuadas disponibles.
+b) El momento adecuado del día.
+c) TAS bajo gestión de configuración.
+d) SUT instalado.
+
+Seleccione UNA opción.
+
+---
+
+26. (1 pto) ¿Qué NO forma parte del entorno de automatización?
+
+a) Herramientas.
+b) SUT.
+c) Suites de prueba.
+d) Arquitectura de Automatización de Pruebas.
+
+Seleccione UNA opción.
+
+---
+
+27. (1 pto) ¿Cuál contiene TODOS los componentes principales de la infraestructura?
+
+a) Red, interfaz del SUT, hosts.
+b) Plataforma, red, código.
+c) Hosts, plataforma, proxy.
+d) Código, hosts, red.
+
+Seleccione UNA opción.
+
+---
+
+28. (1 pto) ¿Qué afirmación NO es correcta con respecto a los datos y las interfaces de automatización de pruebas?
+
+a) UI del navegador + API para pruebas de base de datos.
+b) La TAA (Arquitectura de Automatización de Pruebas) define todas las condiciones de prueba.
+c) Las pruebas de contrato garantizan la compatibilidad.
+d) Pruebas de UI en escritorio y móviles.
+
+Seleccione UNA opción.
+
+---
+
+29. (2 ptos) Basándose en la tabla de ROI (Retorno de Inversión), ¿qué sprint es el punto de inflexión?
+
+a) Sprint 6.
+b) Sprint 7.
+c) Sprint 8.
+d) Sprint 9.
+
+Seleccione UNA opción.
+
+---
+
+30. (2 ptos) ¿Qué entradas se necesitan para el cálculo del ROI?
+
+1. Coste de las herramientas.
+2. Número de casos de prueba manuales.
+3. Experiencia del equipo.
+4. Esfuerzo de mantenimiento de scripts.
+5. Tiempo de ejecución manual vs automatizada.
+6. Satisfacción del cliente.
+
+Opciones:
+a) 1, 2, 5
+b) 2, 3, 5
+c) 4, 5, 6
+d) 1, 4, 6
+e) 3, 4, 6
+
+Seleccione DOS opciones.
+
+---
+
+31. (1 pto) ¿Qué métrica rastrea los requisitos cubiertos por la automatización?
+
+a) Número de pruebas.
+b) Cobertura funcional.
+c) Ratio de aprobadas/fallidas.
+d) Cobertura de código.
+
+Seleccione UNA opción.
+
+---
+
+32. (2 ptos) ¿Qué consideración organizacional se pasó por alto?
+
+a) Políticas de desarrollo.
+b) Proyectos de automatización existentes.
+c) Herramientas y licencias.
+d) Datos de prueba y entornos separados.
+
+Seleccione UNA opción.
+
+---
+
+33. (2 ptos) ¿Qué característica del proyecto ayuda a definir los objetivos de automatización?
+
+a) Apoyo de la gestión.
+b) Madurez del proyecto.
+c) Experiencia del equipo.
+d) Nueva arquitectura.
+
+Seleccione UNA opción.
+
+---
+
+34. (2 ptos) ¿Qué característica de calidad debe evaluarse primero?
+
+a) Portabilidad.
+b) Fiabilidad.
+c) Mantenibilidad.
+d) Completitud funcional.
+
+Seleccione UNA opción.
+
+---
+
+35. (1 pto) ¿Qué decisión NO se toma habitualmente durante la consolidación de informes?
+
+a) Asesorar al negocio sobre nuevas funcionalidades.
+b) Asesorar a los desarrolladores.
+c) Identificar tendencias y causas raíz.
+d) Asesorar sobre los procesos de desarrollo.
+
+Seleccione UNA opción.
+
+---
+
+36. (1 pto) ¿Qué análisis evita pasos de automatización repetidos?
+
+a) Transición de costes.
+b) Compartir datos.
+c) Solapamiento funcional.
+d) Precondiciones de ejecución.
+
+Seleccione UNA opción.
+
+---
+
+37. (1 pto) ¿Qué factor ayuda a la transición de pruebas manuales a automatizadas?
+
+a) Licencias de herramientas.
+b) Cobertura de componentes.
+c) Cobertura.
+d) Disponibilidad de CI/CD.
+
+Seleccione UNA opción.
+
+---
+
+38. (1 pto) ¿Qué proceso de CI/CD añade pruebas de UI automatizadas?
+
+a) Herramienta de orquestación de construcción.
+b) Pipelines.
+c) Arnés de pruebas (test harness).
+d) Repositorio de código.
+
+Seleccione UNA opción.
+
+---
+
+39. (2 ptos) ¿Qué cambios abordan mejor los problemas observados?
+
+a) Usuario único, sin pruebas de página de inicio, más hardware.
+b) Precondiciones automatizadas, modularización, reducir alcance del pipeline.
+c) Virtualizar la base de datos, detener cambios en la UI, una prueba de pipeline.
+d) Creación de usuarios por lotes, más TAEs, sin UI en el pipeline.
+
+Seleccione UNA opción.
+
+---
+
+40. (2 ptos) ¿Qué pasos deben considerarse al refactorizar una TAS?
+
+i. Ignorar la documentación.
+ii. Desactivar las suites que fallan.
+iii. Enumerar posibles mejoras.
+iv. Actualizar la documentación.
+v. Cambiar dependencias a ciegas.
+
+Opciones:
+a) i, ii, v
+b) ii, iv
+c) i, iii, v
+d) iii, iv
+
+Seleccione UNA opción.
 `.trim(),
-		answers: "1: B"
+		answers: `
+1: AD
+2: C
+3: C
+4: C
+5: B
+6: A
+7: D
+8: C
+9: AD
+10: B
+11: A
+12: BD
+13: CE
+14: B
+15: D
+16: C
+17: A
+18: B
+19: A
+20: B
+21: D
+22: D
+23: D
+24: B
+25: C
+26: D
+27: A
+28: B
+29: C
+30: BD
+31: B
+32: D
+33: C
+34: D
+35: A
+36: C
+37: C
+38: B
+39: B
+40: D
+`.trim()
 	}
 };
