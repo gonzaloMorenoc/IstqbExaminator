@@ -91,9 +91,16 @@ const TRANSLATIONS = {
         lbl_mode: "Cambiar modo",
         lbl_stats: "Estadísticas",
         lbl_reset: "Reiniciar examen",
-        lbl_switch: "Cambiar examen",
+        lbl_switch: "Cambiar certificación",
         lbl_theme: "Cambiar tema",
         lbl_lang: "Idioma: Castellano",
+        init_title: "¿Qué quieres estudiar hoy?",
+        init_subtitle: "Selecciona tu certificación para comenzar",
+        btn_start_exam: "Comenzar Preparación",
+        stats_attempts: "{n} intentos previos",
+        no_stats_attempts: "Sin intentos previos",
+        btn_back: "Volver",
+        select_exam: "Selecciona un examen",
     },
     en: {
         subtitle: "Answers saved automatically · Timer 60:00 · Final correction",
@@ -185,9 +192,16 @@ const TRANSLATIONS = {
         lbl_mode: "Switch mode",
         lbl_stats: "Statistics",
         lbl_reset: "Reset exam",
-        lbl_switch: "Switch exam",
+        lbl_switch: "Switch certification",
         lbl_theme: "Switch theme",
         lbl_lang: "Language: English",
+        init_title: "What do you want to study today?",
+        init_subtitle: "Select your certification to begin",
+        btn_start_exam: "Start Preparation",
+        stats_attempts: "{n} previous attempts",
+        no_stats_attempts: "No previous attempts",
+        btn_back: "Back",
+        select_exam: "Select an exam",
     }
 };
 
@@ -218,59 +232,84 @@ function t(key, data = {}) {
 }
 
 function updateUIStrings() {
-    document.querySelector('.subtitle').textContent = t('subtitle');
-    document.querySelector('.timer small').textContent = t('timer_remaining');
-    document.getElementById('btnPlay').innerHTML = t('btn_play');
-    document.getElementById('btnPlay').title = t('tooltip_play');
+    const safeSetText = (selector, key) => {
+        const el = selector.startsWith('#') ? document.getElementById(selector.slice(1)) : document.querySelector(selector);
+        if (el) el.textContent = t(key);
+    };
+    const safeSetHTML = (selector, key) => {
+        const el = selector.startsWith('#') ? document.getElementById(selector.slice(1)) : document.querySelector(selector);
+        if (el) el.innerHTML = t(key);
+    };
+    const safeSetTitle = (selector, key) => {
+        const el = selector.startsWith('#') ? document.getElementById(selector.slice(1)) : document.querySelector(selector);
+        if (el) el.title = t(key);
+    };
 
-    document.getElementById('btnPause').innerHTML = t('btn_pause');
-    document.getElementById('btnPause').title = t('tooltip_pause');
+    safeSetText('.subtitle', 'subtitle');
+    safeSetText('.timer small', 'timer_remaining');
 
-    document.getElementById('btnCorrect').innerHTML = t('btn_correct');
-    document.getElementById('btnCorrect').title = t('tooltip_correct');
+    // Main toolbar buttons should only have titles updated to preserve icons
+    safeSetTitle('#btnPlay', 'tooltip_play');
+    safeSetTitle('#btnPause', 'tooltip_pause');
+    safeSetHTML('#btnCorrect', 'btn_correct'); // This one has text + icon usually, or just text
+    safeSetTitle('#btnCorrect', 'tooltip_correct');
+    safeSetTitle('#btnReset', 'tooltip_reset');
+    safeSetTitle('#btnSwitchExam', 'tooltip_switch');
+    safeSetTitle('#btnStats', 'tooltip_stats');
+    safeSetTitle('#btnExamView', 'tooltip_exam_view');
 
-    document.getElementById('btnReset').innerHTML = t('btn_reset');
-    document.getElementById('btnReset').title = t('tooltip_reset');
+    const elTheme = document.getElementById('btnTheme');
+    if (elTheme) elTheme.title = t('tooltip_theme');
 
-    document.getElementById('btnSwitchExam').innerHTML = t('btn_switch');
-    document.getElementById('btnSwitchExam').title = t('tooltip_switch');
+    const elLang = document.getElementById('btnLang');
+    if (elLang) elLang.title = t('tooltip_lang');
 
-    document.getElementById('btnStats').innerHTML = t('btn_stats');
-    document.getElementById('btnStats').title = t('tooltip_stats');
+    const elSearch = document.getElementById('search');
+    if (elSearch) elSearch.placeholder = t('search_placeholder');
 
-    document.getElementById('btnExamView').innerHTML = t('btn_exam_view');
-    document.getElementById('btnExamView').title = t('tooltip_exam_view');
+    safeSetText('#results h2', 'results_title');
+    safeSetText('#results .kpi:nth-child(1) .label', 'kpi_hits');
+    safeSetText('#results .kpi:nth-child(2) .label', 'kpi_errors');
+    safeSetText('#results .kpi:nth-child(3) .label', 'kpi_unanswered');
 
-    document.getElementById('btnTheme').innerHTML = document.documentElement.getAttribute('data-theme') === 'light' ? t('btn_theme_light') : t('btn_theme_dark');
-    document.getElementById('btnTheme').title = t('tooltip_theme');
+    safeSetHTML('#btnGoTop', 'btn_go_top');
+    safeSetHTML('main > .note', 'footer_tip');
 
-    document.getElementById('btnLang').innerHTML = t('btn_lang');
-    document.getElementById('btnLang').title = t('tooltip_lang');
-    document.getElementById('search').placeholder = t('search_placeholder');
-    document.querySelector('#results h2').textContent = t('results_title');
-    document.querySelector('#results .kpi:nth-child(1) .label').textContent = t('kpi_hits');
-    document.querySelector('#results .kpi:nth-child(2) .label').textContent = t('kpi_errors');
-    document.querySelector('#results .kpi:nth-child(3) .label').textContent = t('kpi_unanswered');
-    document.getElementById('btnGoTop').innerHTML = t('btn_go_top');
-    document.querySelector('main > .note').innerHTML = t('footer_tip');
-    document.querySelector('aside h2').textContent = t('status_title');
-    document.querySelector('aside ul li:nth-child(1)').innerHTML = `<strong>${t('status_auto_save').split(' ')[0]}</strong> ${t('status_auto_save').split(' ').slice(1).join(' ')}`;
-    document.querySelector('aside ul li:nth-child(2)').innerHTML = `<strong>${t('status_persistence').split(' ')[0]}</strong> ${t('status_persistence').split(' ').slice(1).join(' ')}`;
-    document.querySelector('aside ul li:nth-child(3)').innerHTML = `<strong>${t('status_correction').split(' ')[0]}</strong> ${t('status_correction').split(' ').slice(1).join(' ')}`;
-    document.querySelector('aside .history-card h2').textContent = t('nav_title');
-    document.querySelector('aside .history-card .note').textContent = t('nav_tip');
-    document.querySelector('#historyCard h2').textContent = t('history_title');
-    document.getElementById('btnExportHistory').innerHTML = t('btn_export');
+    safeSetText('aside h2', 'status_title');
 
-    // Menu Drawer
-    document.getElementById('menuTitle').textContent = t('menu_title');
-    document.getElementById('lblMode').textContent = t('lbl_mode');
-    document.getElementById('lblStats').textContent = t('lbl_stats');
-    document.getElementById('lblReset').textContent = t('lbl_reset');
-    document.getElementById('lblSwitch').textContent = t('lbl_switch');
-    document.getElementById('lblTheme').textContent = t('lbl_theme');
-    document.getElementById('lblLang').textContent = t('lbl_lang');
-    document.getElementById('lblExamView').textContent = t('btn_exam_view');
+    // Status items (defensive split)
+    ['status_auto_save', 'status_persistence', 'status_correction'].forEach((key, i) => {
+        const el = document.querySelector(`aside ul li:nth-child(${i + 1})`);
+        if (el) {
+            const str = t(key);
+            const first = str.split(' ')[0];
+            const rest = str.split(' ').slice(1).join(' ');
+            el.innerHTML = `<strong>${first}</strong> ${rest}`;
+        }
+    });
+
+    safeSetText('aside .history-card h2', 'nav_title');
+    safeSetText('aside .history-card .note', 'nav_tip');
+    safeSetText('#historyCard h2', 'history_title');
+    safeSetHTML('#btnExportHistory', 'btn_export');
+
+    // Menu Drawer - Update ONLY the .label spans to preserve icons
+    const safeSetMenuLabel = (btnId, key) => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+            const label = btn.querySelector('.label');
+            if (label) label.textContent = t(key);
+        }
+    };
+
+    safeSetText('#menuTitle', 'menu_title');
+    safeSetMenuLabel('btnMode', 'lbl_mode');
+    safeSetMenuLabel('btnStats', 'lbl_stats');
+    safeSetMenuLabel('btnReset', 'lbl_reset');
+    safeSetMenuLabel('btnSwitchExam', 'lbl_switch');
+    safeSetMenuLabel('btnTheme', 'lbl_theme');
+    safeSetMenuLabel('btnLang', 'lbl_lang');
+    safeSetMenuLabel('btnExamView', 'btn_exam_view');
 }
 
 // Initial update

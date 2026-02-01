@@ -2,9 +2,31 @@
  * Hardcoded exam data
  */
 
+const CERTIFICATIONS = {
+	"ct_genai": {
+		name: "ISTQB CT-GenAI",
+		icon: "🤖",
+		desc: "Certified Tester in Generative AI testing. Foundation level topics.",
+		exams: ["astqb_genai", "istqb_genai"]
+	},
+	"ctfl": {
+		name: "ISTQB CTFL v4.0",
+		icon: "🌱",
+		desc: "Certified Tester Foundation Level. The essential core of testing.",
+		exams: ["ctfl_sample"]
+	},
+	"ct_tas": {
+		name: "ISTQB CT-TAS",
+		icon: "⚙️",
+		desc: "Certified Tester Test Automation Strategy.",
+		exams: ["ct_tas_sample"]
+	}
+};
+
 const EXAMS = {
 	"astqb_genai": {
-		name: "Examen ASTQB CT-GenAI",
+		certId: "ct_genai",
+		name: "ASTQB CT-GenAI (Sample)",
 		text: `
 1. (1 pto) ¿Cuál de las siguientes opciones utiliza técnicas de aprendizaje profundo para crear contenido nuevo?
 a. IA Simbólica
@@ -295,7 +317,8 @@ d. El maestro de IA (AI master)
         `.trim()
 	},
 	"istqb_genai": {
-		name: "Examen ISTQB CT-GenAI",
+		certId: "ct_genai",
+		name: "ISTQB CT-GenAI (Official)",
 		text: `
 Pregunta: 01
 Puntos: 01
@@ -478,7 +501,7 @@ d) Enfatizar las restricciones de que la salida también sea fácilmente interpr
 
 Pregunta: 16
 Puntos: 01
-Su objetivo es crear casos de prueba para un sistema basado en IA que adolece del problema del oráculo de prueba, lo que le impide determinar los resultados esperados. Solo puede contar con unos pocos casos de prueba existentes con resultados esperados conocidos. Mediante un análisis adecuado, ha identificado un conjunto de reglas de transformación bien definidas que especifican cómo los cambios en las entradas afectan a los resultados esperados. Estas reglas se pueden aplicar a todos los casos de prueba existentes. Ha decidido apoyarse en la IA generativa, proporcionando a un MLG determinado la siguiente información: los casos de prueba existentes con sus entradas y resultados esperados, una descripción clara de las reglas de transformación y directrices para generar casos de prueba adicionales aplicando con precisión estas reglas a los casos de prueba existentes pertinentes. Con la información especificada, el MLG elegido puede generar directamente casos de prueba adicionales en línea con sus expectativas.
+Su objetivo es crear casos de prueba para un sistema basado en IA que adolece del problema del oráculo de prueba, lo que le impide determinar los resultados esperados. Solo puede contar con unos pocos casos de prueba existentes con resultados esperados conocidos. Mediante un análisis adecuado, ha identificado un conjunto de reglas de transformation bien definidas que especifican cómo los cambios en las entradas afectan a los resultados esperados. Estas reglas se pueden aplicar a todos los casos de prueba existentes. Ha decidido apoyarse en la IA generativa, proporcionando a un MLG determinado la siguiente información: los casos de prueba existentes con sus entradas y resultados esperados, una descripción clara de las reglas de transformación y directrices para generar casos de prueba adicionales aplicando con precisión estas reglas a los casos de prueba existentes pertinentes. Con la información especificada, el MLG elegido puede generar directamente casos de prueba adicionales en línea con sus expectativas.
 
 ¿Cuál de las siguientes técnicas de formulación de instrucciones es la MÁS adecuada para alcanzar su objetivo en este escenario?
 
@@ -641,8 +664,8 @@ Puntos: 01
 
 a) Pueden mejorar tanto la eficiencia como la calidad en la automatización del proceso de prueba mediante un uso equilibrado de sistemas de agente único y multiagente.
 b) Pueden mejorar la calidad en la automatización de los procesos de prueba añadiendo comprobaciones de verificación complejas, aunque a expensas de la eficiencia.
-c) Pueden mejorar tanto la eficiencia como la calidad en la automatización de los procesos de prueba aprovechando su capacidad para operar con diferentes niveles de interacción humana.
-d) Pueden mejorar tanto la eficiencia como la calidad en la automatización de los procesos de prueba, al tiempo que eliminan la necesidad de verificación dentro de estos procesos de prueba.
+c) Pueden mejorar tanto la eficiencia como la calidad en la automatización del proceso de prueba aprovechando su capacidad para operar con diferentes niveles de interacción humana.
+d) Pueden mejorar tanto la eficiencia como la calidad en la automatización del proceso de prueba, al tiempo que eliminan la necesidad de verificación dentro de estos procesos de prueba.
 
 Pregunta: 32
 Puntos: 01
@@ -767,5 +790,27 @@ d) Los jefes de prueba cambian su enfoque de depender de las personas a depender
 39: C
 40: A
         `.trim()
+	},
+	"ctfl_sample": {
+		certId: "ctfl",
+		name: "CTFL v4.0 Sample Exam",
+		text: `1. (1 pto) ¿Qué es el testing?
+a. Encontrar bugs
+b. Proceso de verificación y validación
+c. Romper el software
+d. Escribir código
+`.trim(),
+		answers: "1: B"
+	},
+	"ct_tas_sample": {
+		certId: "ct_tas",
+		name: "CT-TAS Sample Exam",
+		text: `1. (1 pto) ¿Cuál es un objetivo de la TAS?
+a. Automatizar todo
+b. Definir el enfoque de automatización
+c. Reemplazar a los testers
+d. Usar Selenium para todo
+`.trim(),
+		answers: "1: B"
 	}
 };
