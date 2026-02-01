@@ -24,28 +24,35 @@
 
     <div class="bar">
       <div class="bar-main">
-        <div class="pill" aria-live="polite">
-          <div class="timer" id="timer">
-            <small>Tiempo restante</small>
-            <span id="timeText">60:00</span>
+        <!-- Section: Timer & Exam Controls -->
+        <div class="toolbar-section start">
+          <div class="pill timer-pill" aria-live="polite">
+            <div class="timer" id="timer">
+              <span id="timeText">60:00</span>
+            </div>
           </div>
+          <div class="btn-group">
+            <button class="btn primary btn-icon-text" id="btnPlay" type="button">▶</button>
+            <button class="btn btn-icon-text" id="btnPause" type="button" disabled>⏸</button>
+          </div>
+          <button class="btn primary" id="btnCorrect" type="button">✅ Corregir</button>
         </div>
-        <button class="btn primary" id="btnPlay" type="button">▶ Play</button>
-        <button class="btn" id="btnPause" type="button" disabled>⏸ Pausa</button>
-        <button class="btn primary" id="btnCorrect" type="button">✅ Corregir</button>
-        <button class="btn danger" id="btnReset" type="button">♻ Reiniciar</button>
-        <button class="btn" id="btnSwitchExam" type="button" title="Cambiar de examen">Cambiar Examen</button>
-        <button class="btn" id="btnStats" type="button">📊 Estadísticas</button>
-        <button class="btn hidden" id="btnExamView" type="button">📝 Volver al Examen</button>
-        <button class="btn" id="btnMode" type="button" title="Cambiar modo (Estudio/Examen)">
-          ⏱ Modo Examen
-        </button>
-        <button class="btn" id="btnTheme" type="button" aria-pressed="false" title="Cambiar tema">
-          🌙 Modo noche
-        </button>
-        <button class="btn" id="btnLang" type="button" title="Change Language">
-          🌐 Idioma
-        </button>
+
+        <!-- Section: View & Mode -->
+        <div class="toolbar-section center">
+          <button class="btn" id="btnMode" type="button" title="Cambiar modo">⏱</button>
+          <button class="btn" id="btnStats" type="button" title="Estadísticas">📊</button>
+          <button class="btn hidden" id="btnExamView" type="button">📝</button>
+        </div>
+
+        <!-- Section: Meta Actions (Icons) -->
+        <div class="toolbar-section end">
+          <button class="btn icon-only" id="btnReset" type="button" title="Reiniciar">♻</button>
+          <button class="btn icon-only" id="btnSwitchExam" type="button" title="Cambiar Examen">📁</button>
+          <div class="divider-vertical"></div>
+          <button class="btn icon-only" id="btnTheme" type="button" aria-pressed="false" title="Tema">🌙</button>
+          <button class="btn icon-only" id="btnLang" type="button" title="Idioma">🌐</button>
+        </div>
       </div>
       <div class="progress-container" title="Progreso del examen">
         <div class="progress-fill" id="progressBar"></div>

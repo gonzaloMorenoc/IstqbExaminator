@@ -172,9 +172,17 @@ function toggleMode() {
 }
 
 function updateModeUI() {
+    // Button shows the TARGET mode (the one you switch TO)
+    const targetMode = STATE.mode === 'study' ? 'exam' : 'study';
+
+    // Icons
+    elBtnMode.innerHTML = targetMode === 'study' ? t('btn_mode_study') : t('btn_mode_exam');
+
+    // Tooltips
+    const modeLabel = targetMode === 'study' ? t('mode_study_active') : t('mode_exam_active');
+    elBtnMode.title = `${t('btn_mode_tooltip')} → ${modeLabel}`;
+
     if (STATE.mode === 'study') {
-        elBtnMode.textContent = t('btn_mode_exam');
-        elBtnMode.title = t('mode_study_active');
         document.body.classList.add('mode-study');
 
         elTimeText.style.visibility = 'hidden';
@@ -188,8 +196,6 @@ function updateModeUI() {
         QUESTIONS.forEach(q => gradeQuestionImmediate(q, QUESTIONS, ANSWER_KEY, STATE));
 
     } else {
-        elBtnMode.textContent = t('btn_mode_study');
-        elBtnMode.title = t('mode_exam_active');
         document.body.classList.remove('mode-study');
 
         elTimeText.style.visibility = 'visible';
@@ -199,8 +205,6 @@ function updateModeUI() {
         elBtnPause.style.display = '';
         elBtnCorrect.style.display = '';
     }
-    // Update button text just in case language changed
-    elBtnMode.innerHTML = STATE.mode === 'study' ? t('btn_mode_exam') : t('btn_mode_study');
 }
 
 /**
