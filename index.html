@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Examen interactivo - ASTQB GenAI (Muestra)</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#60a5fa">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -38,26 +43,56 @@
           <button class="btn primary" id="btnCorrect" type="button">✅ Corregir</button>
         </div>
 
-        <!-- Section: View & Mode -->
-        <div class="toolbar-section center">
-          <button class="btn" id="btnMode" type="button" title="Cambiar modo">⏱</button>
-          <button class="btn" id="btnStats" type="button" title="Estadísticas">📊</button>
-          <button class="btn hidden" id="btnExamView" type="button">📝</button>
-        </div>
-
-        <!-- Section: Meta Actions (Icons) -->
         <div class="toolbar-section end">
-          <button class="btn icon-only" id="btnReset" type="button" title="Reiniciar">♻</button>
-          <button class="btn icon-only" id="btnSwitchExam" type="button" title="Cambiar Examen">📁</button>
-          <div class="divider-vertical"></div>
-          <button class="btn icon-only" id="btnTheme" type="button" aria-pressed="false" title="Tema">🌙</button>
-          <button class="btn icon-only" id="btnLang" type="button" title="Idioma">🌐</button>
+          <button class="btn icon-only" id="btnMenuToggle" type="button" title="Menú de opciones">
+            <span class="burger-icon">☰</span>
+          </button>
         </div>
       </div>
       <div class="progress-container" title="Progreso del examen">
         <div class="progress-fill" id="progressBar"></div>
       </div>
     </div>
+
+    <!-- Off-canvas Menu Drawer -->
+    <div id="menuOverlay" class="menu-overlay hidden"></div>
+    <nav id="menuDrawer" class="menu-drawer">
+      <div class="drawer-header">
+        <h2 id="menuTitle">Opciones</h2>
+        <button id="btnCloseMenu" class="btn icon-only">&times;</button>
+      </div>
+      <div class="drawer-content">
+        <button class="menu-item" id="btnMode">
+          <span class="icon">⏱</span>
+          <span class="label" id="lblMode">Cambiar modo</span>
+        </button>
+        <button class="menu-item" id="btnStats">
+          <span class="icon">📊</span>
+          <span class="label" id="lblStats">Estadísticas</span>
+        </button>
+        <button class="menu-item" id="btnReset">
+          <span class="icon">♻</span>
+          <span class="label" id="lblReset">Reiniciar examen</span>
+        </button>
+        <button class="menu-item" id="btnSwitchExam">
+          <span class="icon">📁</span>
+          <span class="label" id="lblSwitch">Cambiar examen</span>
+        </button>
+        <div class="drawer-divider"></div>
+        <button class="menu-item" id="btnTheme">
+          <span class="icon">🌙</span>
+          <span class="label" id="lblTheme">Cambiar tema</span>
+        </button>
+        <button class="menu-item" id="btnLang">
+          <span class="icon">🌐</span>
+          <span class="label" id="lblLang">Idioma: Castellano</span>
+        </button>
+        <button class="menu-item hidden" id="btnExamView">
+          <span class="icon">📝</span>
+          <span class="label" id="lblExamView">Volver al Examen</span>
+        </button>
+      </div>
+    </nav>
 
     <!-- Stats View -->
     <div id="statsView" class="hidden">
@@ -200,6 +235,19 @@
       Desarrollado con ❤️ para la comunidad de QA.
     </p>
   </footer>
+  </div>
+
+  <!-- Custom Modals -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div id="modalIcon" class="modal-icon"></div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button id="modalBtnCancel" class="btn">Cancelar</button>
+        <button id="modalBtnConfirm" class="btn primary">Confirmar</button>
+      </div>
+    </div>
   </div>
 
   <!-- App Scripts -->

@@ -87,6 +87,13 @@ const TRANSLATIONS = {
         tooltip_exam_view: "Volver al Examen",
         tooltip_theme: "Cambiar Tema",
         tooltip_lang: "Cambiar Idioma",
+        menu_title: "Opciones",
+        lbl_mode: "Cambiar modo",
+        lbl_stats: "Estadísticas",
+        lbl_reset: "Reiniciar examen",
+        lbl_switch: "Cambiar examen",
+        lbl_theme: "Cambiar tema",
+        lbl_lang: "Idioma: Castellano",
     },
     en: {
         subtitle: "Answers saved automatically · Timer 60:00 · Final correction",
@@ -174,6 +181,13 @@ const TRANSLATIONS = {
         tooltip_exam_view: "Back to Exam",
         tooltip_theme: "Toggle Theme",
         tooltip_lang: "Change Language",
+        menu_title: "Options",
+        lbl_mode: "Switch mode",
+        lbl_stats: "Statistics",
+        lbl_reset: "Reset exam",
+        lbl_switch: "Switch exam",
+        lbl_theme: "Switch theme",
+        lbl_lang: "Language: English",
     }
 };
 
@@ -247,6 +261,16 @@ function updateUIStrings() {
     document.querySelector('aside .history-card .note').textContent = t('nav_tip');
     document.querySelector('#historyCard h2').textContent = t('history_title');
     document.getElementById('btnExportHistory').innerHTML = t('btn_export');
+
+    // Menu Drawer
+    document.getElementById('menuTitle').textContent = t('menu_title');
+    document.getElementById('lblMode').textContent = t('lbl_mode');
+    document.getElementById('lblStats').textContent = t('lbl_stats');
+    document.getElementById('lblReset').textContent = t('lbl_reset');
+    document.getElementById('lblSwitch').textContent = t('lbl_switch');
+    document.getElementById('lblTheme').textContent = t('lbl_theme');
+    document.getElementById('lblLang').textContent = t('lbl_lang');
+    document.getElementById('lblExamView').textContent = t('btn_exam_view');
 }
 
 // Initial update
