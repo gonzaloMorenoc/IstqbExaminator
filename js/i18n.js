@@ -71,7 +71,12 @@ const TRANSLATIONS = {
         confirm_delete_all: "¿Estás seguro de que quieres borrar TODO el historial? Esta acción no se puede deshacer.",
         no_weakness: "¡Excelente! No tienes fallos registrados en este examen. Intenta completar uno primero.",
         weakness_start: "Modo Repaso iniciado con las {n} preguntas que has fallado anteriormente.",
-        weakness_title: "{name} (Repaso de Fallos)"
+        weakness_title: "{name} (Repaso de Fallos)",
+        btn_mode_study: "📖 Modo Estudio",
+        btn_mode_exam: "⏱ Modo Examen",
+        mode_study_active: "Modo Estudio",
+        mode_exam_active: "Modo Examen",
+        confirm_change_mode: "¿Cambiar de modo? Se reiniciará el examen actual."
     },
     en: {
         subtitle: "Answers saved automatically · Timer 60:00 · Final correction",
@@ -141,7 +146,12 @@ const TRANSLATIONS = {
         confirm_delete_all: "Are you sure you want to clear ALL history? This action cannot be undone.",
         no_weakness: "Excellent! You have no recorded failures for this exam. Try completing one first.",
         weakness_start: "Review Mode started with the {n} questions you previously failed.",
-        weakness_title: "{name} (Weakness Attack Review)"
+        weakness_title: "{name} (Weakness Attack Review)",
+        btn_mode_study: "📖 Study Mode",
+        btn_mode_exam: "⏱ Exam Mode",
+        mode_study_active: "Study Mode",
+        mode_exam_active: "Exam Mode",
+        confirm_change_mode: "Switch mode? This will reset the current exam."
     }
 };
 

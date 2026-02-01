@@ -14,7 +14,7 @@ const DEFAULT_SECONDS = 60 * 60;
 let CURRENT_EXAM_ID = "astqb_genai";
 
 // DOM Elements
-let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid, elBtnWeaknessExam;
+let elExam, elTimeText, elBtnPlay, elBtnPause, elBtnCorrect, elBtnReset, elSearch, elLockNote, elBtnTheme, elResults, elScoreLine, elKpiOk, elKpiBad, elKpiNa, elResultsNote, elBadgeCount, elBadgeAnswered, elBadgePoints, elBtnSwitchExam, elBtnGoTop, elBtnLang, elBtnStats, elBtnExamView, elExamView, elStatsView, elAttemptsList, elFullHistoryList, elBtnExportHistory, elBtnClearHistory, elProgressBar, elNavGrid, elBtnWeaknessExam, elBtnMode;
 
 function initElements() {
     elExam = document.getElementById("exam");
@@ -49,6 +49,7 @@ function initElements() {
     elProgressBar = document.getElementById("progressBar");
     elNavGrid = document.getElementById("navGrid");
     elBtnWeaknessExam = document.getElementById("btnWeaknessExam");
+    elBtnMode = document.getElementById("btnMode");
 }
 
 // Initial selection
@@ -117,6 +118,7 @@ function setupEventListeners() {
     elBtnSwitchExam.addEventListener("click", showExamSwitcher);
     elBtnExportHistory.addEventListener("click", exportCompleteHistory);
     elBtnWeaknessExam.addEventListener("click", startWeaknessExam);
+    elBtnMode.addEventListener("click", toggleMode);
 
     // Setup intersection observer
     navObserver = new IntersectionObserver((entries) => {
@@ -145,6 +147,7 @@ function saveState(state) {
 
 function makeInitialState(questions) {
     return {
+        mode: 'exam', // 'exam' or 'study'
         answers: {},
         flagged: {}, // New: Tracking flagged questions
         remainingSeconds: DEFAULT_SECONDS,
@@ -156,6 +159,48 @@ function makeInitialState(questions) {
         lastTickAt: null,
         questionsMeta: { count: questions.length }
     };
+}
+
+function toggleMode() {
+    if (confirm(t('confirm_change_mode'))) {
+        const newMode = STATE.mode === 'study' ? 'exam' : 'study';
+        STATE = makeInitialState(QUESTIONS);
+        STATE.mode = newMode;
+        saveState(STATE);
+        loadExam(CURRENT_EXAM_ID);
+    }
+}
+
+function updateModeUI() {
+    if (STATE.mode === 'study') {
+        elBtnMode.textContent = t('btn_mode_exam');
+        elBtnMode.title = t('mode_study_active');
+        document.body.classList.add('mode-study');
+
+        elTimeText.style.visibility = 'hidden';
+        document.querySelector('.timer small').style.visibility = 'hidden';
+
+        elBtnPlay.style.display = 'none';
+        elBtnPause.style.display = 'none';
+        elBtnCorrect.style.display = 'none';
+
+        // In study mode, ensure explanations are visible if answered
+        QUESTIONS.forEach(q => gradeQuestionImmediate(q, QUESTIONS, ANSWER_KEY, STATE));
+
+    } else {
+        elBtnMode.textContent = t('btn_mode_study');
+        elBtnMode.title = t('mode_exam_active');
+        document.body.classList.remove('mode-study');
+
+        elTimeText.style.visibility = 'visible';
+        document.querySelector('.timer small').style.visibility = 'visible';
+
+        elBtnPlay.style.display = '';
+        elBtnPause.style.display = '';
+        elBtnCorrect.style.display = '';
+    }
+    // Update button text just in case language changed
+    elBtnMode.innerHTML = STATE.mode === 'study' ? t('btn_mode_exam') : t('btn_mode_study');
 }
 
 /**
@@ -188,6 +233,7 @@ function loadExam(examId) {
     const saved = loadState();
     if (saved && saved.questionsMeta && saved.questionsMeta.count === QUESTIONS.length) {
         STATE = saved;
+        if (!STATE.mode) STATE.mode = 'exam';
         if (STATE.timerRunning && typeof STATE.lastTickAt === "number") {
             const now = Date.now();
             const deltaSec = Math.floor((now - STATE.lastTickAt) / 1000);
@@ -224,6 +270,7 @@ function loadExam(examId) {
     elSearch.value = "";
     updateBadges(QUESTIONS, STATE);
     renderHistory();
+    updateModeUI();
 }
 
 /**
@@ -325,16 +372,89 @@ function onAnswerChange(q, letter, checked) {
     } else {
         STATE.answers[q.number] = letter;
     }
-    if (STATE.corrected) {
-        STATE.corrected = false;
-        hideResults();
-        resetPerQuestionStatusUI();
+
+    if (STATE.mode === 'study') {
+        gradeQuestionImmediate(q, QUESTIONS, ANSWER_KEY, STATE);
+    } else {
+        if (STATE.corrected) {
+            STATE.corrected = false;
+            hideResults();
+            resetPerQuestionStatusUI();
+        }
     }
+
     saveState(STATE);
     updateBadges(QUESTIONS, STATE);
     updateProgressBar(QUESTIONS, STATE);
     updateNavGridStatus(q.number, true);
 }
+
+function gradeQuestionImmediate(q, questions, answerKey, state) {
+    const correct = answerKey.get(q.number);
+    const user = state.answers[q.number];
+    const statusEl = document.getElementById(`status${q.number}`);
+    const correctBox = document.getElementById(`correct${q.number}`);
+    const explBtn = document.getElementById(`btnExpl${q.number}`);
+
+    if (!statusEl || !correctBox) return;
+
+    let isCorrect = false;
+    let hasAnswered = false;
+
+    if (q.multiple) {
+        hasAnswered = Array.isArray(user) && user.length > 0;
+        if (hasAnswered) {
+            const userStr = [...user].sort().join("").toUpperCase();
+            isCorrect = userStr === String(correct).toUpperCase();
+        }
+    } else {
+        hasAnswered = !!user;
+        if (hasAnswered) {
+            isCorrect = String(user).toUpperCase() === String(correct).toUpperCase();
+        }
+    }
+
+    if (hasAnswered) {
+        statusEl.className = "status";
+        if (isCorrect) {
+            statusEl.classList.add("ok");
+            statusEl.innerHTML = `✅ <span>${t('correcta')}</span>`;
+            correctBox.style.display = 'none';
+        } else {
+            statusEl.classList.add("bad");
+            statusEl.innerHTML = `❌ <span>${t('incorrecta')}</span>`;
+
+            correctBox.querySelector(".caText").textContent = String(correct).split("").join(", ");
+            correctBox.querySelector("strong").textContent = t('ca_label');
+            correctBox.style.display = "block";
+        }
+
+        if (explBtn && hasExplanation(CURRENT_EXAM_ID, q.number)) {
+            explBtn.style.display = 'inline-flex';
+            const explDiv = document.getElementById(`expl${q.number}`);
+            if (explDiv && !explDiv.classList.contains('show')) {
+                renderExplanation(q.number, explDiv);
+                explDiv.classList.add('show');
+                // Update button text to "Hide"
+                const labels = currentLang === 'en' ? { hide: '📖 Hide Explanation' } : { hide: '📖 Ocultar Explicación' };
+                explBtn.textContent = labels.hide;
+            }
+        }
+    } else {
+        statusEl.className = "status na";
+        statusEl.innerHTML = `⚪ <span>${t('sin_corregir')}</span>`;
+        correctBox.style.display = 'none';
+        if (explBtn) explBtn.style.display = 'none';
+
+        // Also hide explanation if un-answered
+        const explDiv = document.getElementById(`expl${q.number}`);
+        if (explDiv) {
+            explDiv.classList.remove('show');
+            explDiv.innerHTML = ''; // Clear content
+        }
+    }
+}
+
 
 function toggleFlag(qNum) {
     if (STATE.locked) return;
@@ -1278,10 +1398,10 @@ function getWeaknessQuestions(examId) {
 
     const examData = EXAMS[examId];
     if (!examData) return [];
-    
+
     const answerKey = parseAnswerKey(examData.answers);
     const failedSet = new Set();
-    
+
     // Analyze all history for failures
     history.forEach(attempt => {
         const userAnswers = attempt.answers || {};
@@ -1289,56 +1409,56 @@ function getWeaknessQuestions(examId) {
             const qNum = Number(qNumStr);
             const userAns = userAnswers[qNumStr];
             const correctAns = answerKey.get(qNum);
-            
+
             if (!correctAns) return;
-            
+
             let isCorrect = false;
             if (Array.isArray(userAns)) {
-                 const u = [...userAns].sort().join("").toUpperCase();
-                 isCorrect = u === String(correctAns).toUpperCase();
+                const u = [...userAns].sort().join("").toUpperCase();
+                isCorrect = u === String(correctAns).toUpperCase();
             } else if (userAns) {
-                 isCorrect = String(userAns).toUpperCase() === String(correctAns).toUpperCase();
+                isCorrect = String(userAns).toUpperCase() === String(correctAns).toUpperCase();
             }
-            
+
             if (!isCorrect) {
                 failedSet.add(qNum);
             }
         });
     });
-    
-    return Array.from(failedSet).sort((a,b) => a-b);
+
+    return Array.from(failedSet).sort((a, b) => a - b);
 }
 
 function startWeaknessExam() {
     // 1. Get failures
     const failedNums = getWeaknessQuestions(CURRENT_EXAM_ID);
-    
+
     if (failedNums.length === 0) {
         alert(t('no_weakness'));
         return;
     }
-    
+
     // 2. Alert user and confirm
-    if (!confirm(t('weakness_start', {n: failedNums.length}))) return;
-    
+    if (!confirm(t('weakness_start', { n: failedNums.length }))) return;
+
     // 3. Prepare Sub-Exam
     const examData = EXAMS[CURRENT_EXAM_ID];
     const allQuestions = parseExam(examData.text); // Helper to get fresh objects
-    
+
     const filteredQuestions = allQuestions.filter(q => failedNums.includes(q.number));
-    
+
     // 4. Overwrite global QUESTIONS and STATE
     QUESTIONS = filteredQuestions;
     STATE = makeInitialState(QUESTIONS);
     STATE.isWeaknessExam = true;
-    
+
     // 5. Update UI Context
     const baseName = examData.name;
-    const newTitle = t('weakness_title', {name: baseName});
+    const newTitle = t('weakness_title', { name: baseName });
     document.querySelector("header h1").textContent = newTitle;
-    
+
     // 6. Reset Timer/Render
-    saveState(STATE); 
+    saveState(STATE);
 
     if (timerHandle) clearInterval(timerHandle);
     renderExam(QUESTIONS, ANSWER_KEY, STATE);
@@ -1348,10 +1468,10 @@ function startWeaknessExam() {
     updateProgressBar(QUESTIONS, STATE);
     hideResults();
     updateBadges(QUESTIONS, STATE);
-    
+
     // Ensure we are in Exam View
     showExamView();
-    
+
     // Special note for persistency
     // alert("Nota: Estás en modo repaso. Si recargas la página, volverás al examen completo.");
 }
