@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>QUnit Test Runner - IstqbExaminator</title>
+    <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.20.0.css">
+</head>
+
+<body>
+    <div id="qunit"></div>
+    <div id="qunit-fixture"></div>
+
+    <!-- Minimal DOM for app.js to prevent init errors -->
+    <div id="app-mock-container" style="display:none" aria-hidden="true">
+        <div id="exam"></div>
+        <div id="timeText"></div>
+        <div id="btnPlay"></div>
+        <div id="btnPause"></div>
+        <div id="btnCorrect"></div>
+        <div id="btnReset"></div>
+        <div id="search"></div>
+        <div id="lockNote"></div>
+        <div id="btnTheme"></div>
+        <div id="results"></div>
+        <div id="scoreLine"></div>
+        <div id="kpiOk"></div>
+        <div id="kpiBad"></div>
+        <div id="kpiNa"></div>
+        <div id="resultsNote"></div>
+        <div id="badgeCount"></div>
+        <div id="badgeAnswered"></div>
+        <div id="badgePoints"></div>
+        <div id="btnSwitchExam"></div>
+        <div id="btnGoTop"></div>
+        <div id="btnLang"></div>
+        <div id="btnStats"></div>
+        <div id="btnExamView"></div>
+        <div id="examView"></div>
+        <div id="statsView"></div>
+        <div id="statsViewTitle"></div>
+        <div id="lblAvgScore"></div>
+        <div id="statsAvgScore"></div>
+        <div id="lblPassRate"></div>
+        <div id="statsPassRate"></div>
+        <div id="lblTotalExams"></div>
+        <div id="statsTotalAttempts"></div>
+        <div id="historyTitleStats"></div>
+        <div id="attemptsList"></div>
+        <div id="fullHistoryList"></div>
+        <div id="btnExportHistory"></div>
+        <div id="btnClearHistory"></div>
+        <div id="progressBar"></div>
+        <div id="navGrid"></div>
+        <div id="btnWeaknessExam"></div>
+        <div id="btnMode"></div>
+        <div id="btnMenuToggle"></div>
+        <div id="btnCloseMenu"></div>
+        <div id="menuOverlay"></div>
+        <div id="menuDrawer"></div>
+        <div id="initScreen" class="hidden"></div>
+        <div id="initTitle"></div>
+        <div id="initSubtitle"></div>
+        <div id="certificationList"></div>
+        <header>
+            <h1></h1>
+        </header>
+    </div>
+
+    <script src="https://code.jquery.com/qunit/qunit-2.20.0.js"></script>
+
+    <script>
+        // Prevent app.js from crashing if offline or missing dependencies
+        window.Chart = window.Chart || function () {
+            return { destroy: function () { }, update: function () { }, options: {} };
+        };
+        window.EXTERNAL_HISTORY = window.EXTERNAL_HISTORY || [];
+    </script>
+
+    <!-- Load Application Scripts -->
+    <script src="../js/i18n.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/syllabus.js"></script>
+    <script src="../js/explanations.js"></script>
+    <script src="../js/exams_data.js"></script>
+    <script src="../js/app.js"></script>
+
+    <!-- Load Tests -->
+    <script src="unit.tests.js"></script>
+</body>
+
+</html>
