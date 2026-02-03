@@ -13,7 +13,7 @@ const CERTIFICATIONS = {
 		name: "ISTQB CTFL v4.0",
 		icon: "🌱",
 		desc: "Certified Tester Foundation Level. The essential core of testing.",
-		exams: ["ctfl_sample"]
+		exams: ["ctfl_sample_set_a_2025"]
 	},
 	"ct_tas": {
 		name: "ISTQB CT-TAS",
@@ -791,17 +791,415 @@ d) Los jefes de prueba cambian su enfoque de depender de las personas a depender
 40: A
         `.trim()
 	},
-	"ctfl_sample": {
+	"ctfl_sample_set_a_2025": {
 		certId: "ctfl",
-		name: "CTFL v4.0 Sample Exam",
-		text: `1. (1 pto) ¿Qué es el testing?
-a. Encontrar bugs
-b. Proceso de verificación y validación
-c. Romper el software
-d. Escribir código
-`.trim(),
-		answers: "1: B"
-	},
+		name: "CTFL Foundation Level Sample Exam (Set A, v1.7 / 2025-04-01)",
+		text: `
+Pregunta 1 (1 Punto)
+¿Cuál de las siguientes afirmaciones describe un objetivo válido de pruebas?
+a) Demostrar que no existen defectos sin corregir en el sistema bajo prueba
+b) Demostrar que no habrá fallos tras la implantación del sistema en producción
+c) Reducir el nivel de riesgo del objeto de prueba y generar confianza en el nivel de calidad
+d) Verificar que no existen combinaciones de entradas sin probar
+Seleccione UNA opción.
+
+Pregunta 2 (1 Punto)
+¿Cuál de las siguientes opciones muestra un ejemplo de actividades de prueba que contribuyen al éxito?
+a) Involucrar a los testers en diversas actividades del ciclo de vida del desarrollo del software (SDLC) ayuda a detectar defectos en los productos de trabajo
+b) Los testers intentan no molestar a los desarrolladores mientras programan para que escriban mejor código
+c) Los testers colaboran con los usuarios finales para mejorar la calidad de los informes de defectos durante la integración de componentes y las pruebas de sistema
+d) Los testers certificados diseñarán casos de prueba mucho mejores que los no certificados
+Seleccione UNA opción.
+
+Pregunta 3 (1 Punto)
+Has sido asignado como tester a un equipo que produce un nuevo sistema de forma incremental. Has observado que no se han realizado cambios en los casos de prueba de regresión existentes durante varias iteraciones y que no se han identificado nuevos defectos de regresión. Tu responsable está satisfecho, pero tú no. ¿Qué principio de pruebas explica tu escepticismo?
+a) Las pruebas se desgastan
+b) La falacia de ausencia de defectos
+c) Los defectos se agrupan
+d) Las pruebas exhaustivas son imposibles
+Seleccione UNA opción.
+
+Pregunta 4 (1 Punto)
+Trabajas en un equipo que desarrolla una aplicación móvil para pedidos de comida. En la iteración actual el equipo ha decidido implementar la funcionalidad de pago.
+
+- Estimar que probar la integración con el servicio de pago llevará 8 días-persona
+- Decidir que el equipo debe probar si es posible compartir correctamente el pago entre muchos usuarios
+
+¿Cuál de las siguientes actividades forma parte del análisis de pruebas?
+a) Usar análisis de valores límite (BVA) para derivar los datos de prueba de los casos que verifican el procesamiento correcto del pago para el importe mínimo permitido
+b) Analizar la discrepancia entre el resultado real y el esperado tras ejecutar un caso de prueba del pago con tarjeta de crédito e informar de un defecto
+Seleccione UNA opción.
+
+Pregunta 5 (1 Punto)
+¿Cuáles de los siguientes factores tienen una influencia SIGNIFICATIVA en el enfoque de pruebas?
+i. El SDLC
+ii. El número de defectos detectados en proyectos anteriores
+iii. Los riesgos del producto identificados
+iv. Nuevos requisitos regulatorios que obligan a pruebas formales de caja blanca
+v. La configuración del entorno de pruebas
+a) i, ii tienen influencia significativa
+b) i, iii, iv tienen influencia significativa
+c) ii, iv, v tienen influencia significativa
+d) iii, v tienen influencia significativa
+Seleccione UNA opción.
+
+Pregunta 6 (1 Punto)
+¿Cuáles DOS de las siguientes tareas pertenecen PRINCIPALMENTE al rol de pruebas?
+a) Configurar entornos de prueba
+b) Mantener el product backlog
+c) Diseñar soluciones para nuevos requisitos
+d) Crear el plan de pruebas
+e) Analizar la base de pruebas
+Seleccione DOS opciones.
+
+Pregunta 7 (1 Punto)
+¿Cuáles de las siguientes habilidades (i–v) son las MÁS importantes para un tester?
+i. Conocimiento del dominio
+ii. Crear una visión de producto
+iii. Ser un buen jugador de equipo
+iv. Planificar y organizar el trabajo del equipo
+v. Pensamiento crítico
+a) ii y iv son importantes
+b) i, iii y v son importantes
+c) i, ii y v son importantes
+d) iii y iv son importantes
+Seleccione UNA opción.
+
+Pregunta 8 (1 Punto)
+¿Cómo está presente el enfoque de equipo completo en las interacciones entre testers y representantes del negocio?
+a) Los representantes del negocio deciden los enfoques de automatización de pruebas
+b) Los testers ayudan a los representantes del negocio a definir una estrategia de pruebas
+c) Los representantes del negocio no forman parte del enfoque de equipo completo
+d) Los testers ayudan a los representantes del negocio a crear pruebas de aceptación adecuadas
+Seleccione UNA opción.
+
+Pregunta 9 (1 Punto)
+Considera la siguiente regla: «para cada actividad del SDLC existe una actividad de pruebas correspondiente». ¿En qué modelos de SDLC se cumple esta regla?
+a) Solo en modelos de desarrollo secuenciales
+b) Solo en modelos de desarrollo iterativos
+c) Solo en modelos de desarrollo iterativos e incrementales
+d) En modelos de desarrollo secuenciales, incrementales e iterativos
+Seleccione UNA opción.
+
+Pregunta 10 (1 Punto)
+¿Cuál de las siguientes afirmaciones describe MEJOR el enfoque de desarrollo guiado por pruebas de aceptación (ATDD)?
+a) En ATDD, los criterios de aceptación se crean normalmente usando el formato dado/cuando/entonces
+b) En ATDD, los casos de prueba se crean principalmente en pruebas de componentes y están orientados al código
+c) En ATDD, las pruebas se crean a partir de los criterios de aceptación para guiar el desarrollo del software relacionado
+d) En ATDD, las pruebas se basan en el comportamiento deseado del software, lo que facilita su comprensión por parte del equipo
+Seleccione UNA opción.
+
+Pregunta 11 (1 Punto)
+¿Cuál de los siguientes NO es un ejemplo del enfoque shift-left?
+a) Revisar los requisitos de usuario antes de que sean aceptados formalmente por los interesados
+b) Escribir una prueba de componente antes de que se escriba el código correspondiente
+c) Ejecutar una prueba de eficiencia del rendimiento para un componente durante las pruebas de componentes
+d) Escribir un script de prueba antes de configurar el proceso de gestión de la configuración
+Seleccione UNA opción.
+
+Pregunta 12 (1 Punto)
+¿Cuál de los siguientes argumentos usarías para convencer a tu responsable de organizar retrospectivas al final de cada ciclo de entrega?
+a) Las retrospectivas son muy populares actualmente y los clientes las apreciarían
+b) Organizar retrospectivas ahorrará dinero a la organización porque sin ellas los usuarios finales no proporcionan feedback inmediato
+c) Las debilidades del proceso identificadas durante la retrospectiva pueden analizarse y servir como lista de tareas para el programa de mejora continua de la organización
+d) Las retrospectivas adoptan cinco valores, incluyendo valentía y respeto, cruciales para la mejora continua
+Seleccione UNA opción.
+
+Pregunta 13 (1 Punto)
+¿Qué tipos de fallos (1–4) encajan MEJOR con qué niveles de prueba (A–D)?
+1. Fallos en el comportamiento del sistema que se desvía de las necesidades del negocio del usuario
+2. Fallos en la comunicación entre componentes
+3. Fallos en la lógica del código
+4. Fallos en reglas de negocio mal implementadas
+A. Pruebas de componentes
+B. Pruebas de integración de componentes
+C. Pruebas de sistema
+D. Pruebas de aceptación
+a) 1D, 2B, 3A, 4C
+b) 1D, 2B, 3C, 4A
+c) 1B, 2A, 3D, 4C
+d) 1C, 2B, 3A, 4D
+Seleccione UNA opción.
+
+Pregunta 14 (1 Punto)
+Estás probando una historia de usuario con tres criterios de aceptación: AC1, AC2 y AC3. AC1 está cubierto por el caso de prueba TC1, AC2 por TC2 y AC3 por TC3. El historial de ejecución tuvo tres ejecuciones en versiones consecutivas:
+TC1: (1) Falló / (4) Pasó / (7) Pasó
+TC2: (2) Pasó / (5) Falló / (8) Pasó
+TC3: (3) Falló / (6) Falló / (9) Pasó
+Las pruebas se repiten cuando se informa que todos los defectos han sido corregidos y hay una nueva versión disponible.
+¿Cuáles de las pruebas anteriores se ejecutan como pruebas de regresión?
+a) Solo 4, 7, 8, 9
+b) Solo 5, 7
+c) Solo 4, 6, 8, 9
+d) Solo 5, 6
+Seleccione UNA opción.
+
+Pregunta 15 (1 Punto)
+¿Cuál de los siguientes NO es un beneficio de las pruebas estáticas?
+a) Gestión de defectos menos costosa debido a la facilidad de detección de defectos más adelante en el SDLC
+b) Corregir defectos encontrados durante pruebas estáticas suele ser mucho menos costoso que durante pruebas dinámicas
+c) Encontrar defectos de codificación que podrían no detectarse solo con pruebas dinámicas
+d) Detectar huecos e inconsistencias en los requisitos
+Seleccione UNA opción.
+
+Pregunta 16 (1 Punto)
+¿Cuál de los siguientes es un beneficio del feedback temprano y frecuente?
+a) Mejora el proceso de pruebas para proyectos futuros
+b) Obliga a los clientes a priorizar requisitos según riesgos acordados
+c) Proporciona una medida de la calidad de los cambios
+d) Ayuda a evitar malentendidos de requisitos
+Seleccione UNA opción.
+
+Pregunta 17 (1 Punto)
+Las revisiones usadas en tu organización tienen los siguientes atributos:
+- Existe el rol de secretario
+- El propósito principal es evaluar la calidad
+- La reunión está liderada por el autor del producto de trabajo
+- Existe preparación individual
+- Se produce un informe de revisión
+¿Qué tipo de revisión es MÁS probable que se esté usando?
+a) Revisión informal
+b) Walkthrough
+c) Revisión técnica
+d) Inspección
+Seleccione UNA opción.
+
+Pregunta 18 (1 Punto)
+¿Cuál de las siguientes afirmaciones NO contribuye al éxito de las revisiones?
+a) Los participantes deben dedicar tiempo suficiente a la revisión
+b) Dividir productos de trabajo grandes en partes pequeñas
+c) Evitar comportamientos de aburrimiento u hostilidad
+d) Reconocer y tratar los fallos de forma objetiva
+Seleccione UNA opción.
+
+Pregunta 19 (1 Punto)
+¿Cuál es una característica de las técnicas de prueba basadas en la experiencia?
+a) Los casos de prueba se crean a partir de información de diseño detallado
+b) Los elementos probados en el código de interfaz se usan para medir cobertura
+c) Las técnicas se basan en el conocimiento del tester sobre el software y el dominio
+d) Los casos de prueba identifican desviaciones de los requisitos
+Seleccione UNA opción.
+
+Pregunta 20 (1 Punto)
+Estás probando un formulario de búsqueda de apartamentos con dos criterios:
+- Planta: baja, primera, segunda o superior
+- Tipo de jardín: sin jardín, jardín pequeño, jardín grande
+Solo los apartamentos en planta baja tienen jardín. El formulario bloquea combinaciones inválidas.
+¿Cuál es el número mínimo de casos de prueba para cubrir el 100% de particiones válidas mediante partición de equivalencia?
+a) 3
+b) 4
+c) 5
+d) 6
+Seleccione UNA opción.
+
+Pregunta 21 (1 Punto)
+Estás probando un sistema que calcula la nota final de un curso:
+0–50 suspenso, 51–60 suficiente, 61–70 satisfactorio, 71–80 bien, 81–90 notable, 91–100 sobresaliente.
+¿Cuál es la cobertura de BVA de 2 valores alcanzada con los casos existentes?
+a) 50%
+b) 60%
+c) 33,3%
+d) 100%
+Seleccione UNA opción.
+
+Pregunta 22 (1 Punto)
+Un sistema CRM de alquiler de bicicletas aplica descuentos y regalos según reglas. ¿Qué regla describe una situación imposible?
+a) R4
+b) R2
+c) R6
+d) R8
+Seleccione UNA opción.
+
+Pregunta 23 (1 Punto)
+Un sistema modelado con un diagrama de estados empieza en INIT y termina en OFF.
+¿Cuál es el número MÍNIMO de casos para cubrir todas las transiciones válidas?
+a) 4
+b) 2
+c) 7
+d) 3
+Seleccione UNA opción.
+
+Pregunta 24 (1 Punto)
+Tu conjunto de pruebas logra 100% de cobertura de sentencias. ¿Cuál es la consecuencia?
+a) Cada instrucción con defecto se ejecutó al menos una vez
+b) Cualquier conjunto con más pruebas también logrará 100%
+c) Cada camino del código se ejecutó al menos una vez
+d) Todas las combinaciones de entrada fueron probadas
+Seleccione UNA opción.
+
+Pregunta 25 (1 Punto)
+¿Cuál de las siguientes NO es verdadera sobre pruebas de caja blanca?
+a) Se considera toda la implementación
+b) Las métricas ayudan a identificar pruebas adicionales
+c) Pueden usarse en pruebas estáticas
+d) Ayudan a identificar huecos en requisitos
+Seleccione UNA opción.
+
+Pregunta 26 (1 Punto)
+¿Cuál describe MEJOR el concepto de adivinación de errores?
+a) Uso de conocimiento y experiencia de defectos pasados y errores típicos
+b) Uso de experiencia personal como desarrollador
+c) Imaginar errores del usuario
+d) Replicar rápidamente tareas de desarrollo
+Seleccione UNA opción.
+
+Pregunta 27 (1 Punto)
+Las pruebas comienzan tarde, los requisitos están incompletos y se requieren resultados rápidos. ¿Qué técnica encaja MEJOR?
+a) Pruebas basadas en checklist
+b) Adivinación de errores
+c) Pruebas exploratorias
+d) Pruebas de ramas
+Seleccione UNA opción.
+
+Pregunta 28 (1 Punto)
+¿Cuál describe MEJOR cómo documentar criterios de aceptación?
+a) Retrospectivas
+b) Formato dado/cuando/entonces
+c) Comunicación verbal
+d) Documentar riesgos en el plan
+Seleccione UNA opción.
+
+Pregunta 29 (1 Punto)
+Dada una historia de usuario de Editor con criterios de aceptación, ¿cuál es el MEJOR ejemplo de prueba ATDD?
+a) Probar que el editor puede guardar tras editar
+b) Probar que el content owner puede modificar
+c) Probar planificación de publicación
+d) Probar reasignación a otro editor
+Seleccione UNA opción.
+
+Pregunta 30 (1 Punto)
+¿Cómo aportan valor los testers a la planificación de iteraciones y releases?
+a) Priorizando historias
+b) Centrándose solo en funcionalidad
+c) Identificando y evaluando riesgos
+d) Garantizando calidad por diseño temprano
+Seleccione UNA opción.
+
+Pregunta 31 (1 Punto)
+¿Cuáles DOS opciones son criterios de salida de pruebas?
+a) Entorno listo
+b) El tester puede iniciar sesión
+c) Se alcanza densidad de defectos estimada
+d) Requisitos en GWT
+e) Regresión automatizada
+Seleccione DOS opciones.
+
+Pregunta 32 (1 Punto)
+Estimación de tres puntos: optimista 2h, más probable 11h, pesimista 14h. ¿Estimación final?
+a) 9h
+b) 14h
+c) 11h
+d) 10h
+Seleccione UNA opción.
+
+Pregunta 33 (1 Punto)
+Dadas prioridades y dependencias, ¿qué caso debe ejecutarse en tercer lugar?
+a) TC003
+b) TC005
+c) TC002
+d) TC001
+Seleccione UNA opción.
+
+Pregunta 34 (1 Punto)
+¿Cómo se mapean categorías de prueba con cuadrantes ágiles?
+a) 1C, 2A, 3B, 4D
+b) 1D, 2A, 3C, 4B
+c) 1C, 2B, 3D, 4A
+d) 1D, 2B, 3C, 4A
+Seleccione UNA opción.
+
+Pregunta 35 (1 Punto)
+Ante un riesgo de rendimiento alto, ¿qué medida se propone?
+a) Aceptación
+b) Plan de contingencia
+c) Mitigación
+d) Transferencia
+Seleccione UNA opción.
+
+Pregunta 36 (1 Punto)
+¿Qué producto muestra trabajo completado y pendiente en una iteración?
+a) Criterios de aceptación
+b) Informe de defectos
+c) Informe de finalización de pruebas
+d) Burndown chart
+Seleccione UNA opción.
+
+Pregunta 37 (1 Punto)
+Actualizar un script automatizado implica crear nueva versión mediante:
+a) Trazabilidad
+b) Pruebas de mantenimiento
+c) Gestión de la configuración
+d) Ingeniería de requisitos
+Seleccione UNA opción.
+
+Pregunta 38 (1 Punto)
+Un defecto no es reproducible. ¿Qué información crítica falta?
+a) Resultado esperado y real
+b) Referencias y estado
+c) Entorno de prueba y elemento probado
+d) Prioridad y severidad
+Seleccione UNA opción.
+
+Pregunta 39 (1 Punto)
+¿Qué actividad soporta una herramienta de preparación de datos?
+a) Monitorización y control
+b) Análisis
+c) Diseño e implementación
+d) Cierre
+Seleccione UNA opción.
+
+Pregunta 40 (1 Punto)
+¿Cuál es un riesgo potencial de la automatización de pruebas?
+a) Introducir regresiones en producción
+b) No asignar esfuerzo suficiente al mantenimiento
+c) Falta de confianza en herramientas
+d) Reducir tiempo de pruebas manuales
+Seleccione UNA opción.
+		`.trim(),
+		answers: `
+1: C
+2: A
+3: A
+4: B
+5: B
+6: AE
+7: B
+8: D
+9: D
+10: C
+11: D
+12: C
+13: A
+14: B
+15: A
+16: D
+17: B
+18: D
+19: C
+20: B
+21: A
+22: D
+23: D
+24: A
+25: D
+26: A
+27: C
+28: B
+29: A
+30: C
+31: CE
+32: D
+33: A
+34: A
+35: C
+36: D
+37: C
+38: C
+39: C
+40: B
+		`.trim()
+	}
+	,
 	"ct_tas_official": {
 		certId: "ct_tas",
 		name: "ISTQB CT-TAS Oficial (A v1.2)",
