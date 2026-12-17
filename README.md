@@ -1,6 +1,6 @@
 # Simulador de examen ISTQB GenAI
 
-Herramienta de estudio interactiva y no oficial para preparar la certificación **ISTQB® Certified Tester Generative AI Testing (CT-GenAI)**
+Herramienta de estudio interactiva y no oficial para preparar la certificación **ISTQB® Certified Tester Testing with Generative AI (CT-GenAI)**
 
 Esta aplicación simula el entorno de examen real permitiéndote practicar, revisar explicaciones detalladas y analizar tus puntos débiles mediante inteligencia de datos.
 
